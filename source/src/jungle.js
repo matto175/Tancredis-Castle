@@ -80,7 +80,9 @@ function panBlow(pw, wave) {
   if (d > reach || (!wave && (dx * fx + dz * fz) / (d + 1e-3) < 0.2) || abs(P.y - HERO.y) > 2.5) return;
   P.hp -= wave || pw > 0.5 ? 2 : 1; P.hit = 0.6; P.x += dx / (d + 1e-3) * 2; P.z += dz / (d + 1e-3) * 2;
   if (P.st >= 3) { P.st = 2; P.t = 0; P.vy = min(P.vy, 0); }
-  if (P.hp <= 0) { P.st = 5; P.t = 0; P.beaten++; evSound('Z'); heroSay('Graffiombra scappa alla Fortezza delle Serpi!'); } else evSound('H');
+  if (P.hp <= 0) { P.st = 5; P.t = 0; P.beaten++; evSound('Z'); heroSay('Graffiombra scappa alla Fortezza delle Serpi!');
+    if (typeof albumUiEvent === 'function') albumUiEvent('graffiombra');
+  } else evSound('H');
   panHud();
 }
 // uniforms for the second cat (sh_scene.js tigAt, slot 1): as Gattaglia's

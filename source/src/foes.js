@@ -34,7 +34,9 @@ function foesBlow(pw, wave) {
     f.hp -= wave || pw > 0.5 ? 2 : 1; f.hit = 0.25;
     // pushed back
     const k = (wave ? 3 : 1.4) / (d + 1e-3); f.x += dx * k; f.z += dz * k;
-    if (f.hp <= 0) { f.st = 4; f.t = 0; FOES.beaten++; evSound('Z'); if (FOES.keep) FOES.keep(f); } else evSound('H');
+    if (f.hp <= 0) { f.st = 4; f.t = 0; FOES.beaten++; evSound('Z'); if (FOES.keep) FOES.keep(f);
+      if (typeof albumUiEvent === 'function') albumUiEvent('ombra', { potere: wave || pw > 0.5 });
+    } else evSound('H');
   }
   foesHud();
 }

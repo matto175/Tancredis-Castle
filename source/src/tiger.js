@@ -8,7 +8,9 @@ const GAT = { x: GAT_HOME[0], y: 0, z: GAT_HOME[1], yaw: GAT_HOME[2], vy: 0, gro
 const GU = new Float32Array(24);
 let gatGot = 0; try { gatGot = +(localStorage.tcPezzi || 0); } catch {}
 const gatHave = () => { let n = 0; for (let i = 0; i < GAT_PIECES; i++) if (gatGot >> i & 1) n++; return n; };
-function gatPiece(i) { if (gatGot >> i & 1) return; gatGot |= 1 << i; try { localStorage.tcPezzi = gatGot; } catch {} const n = gatHave(); evSound('Z'); heroSay(n < GAT_PIECES ? `Un pezzo dell'armatura di Gattaglia! (${n} di ${GAT_PIECES})` : "L'armatura di Gattaglia è completa! Premi X per fargliela indossare"); gatHud(); }
+function gatPiece(i) { if (gatGot >> i & 1) return; gatGot |= 1 << i; try { localStorage.tcPezzi = gatGot; } catch {} const n = gatHave(); evSound('Z'); heroSay(n < GAT_PIECES ? `Un pezzo dell'armatura di Gattaglia! (${n} di ${GAT_PIECES})` : "L'armatura di Gattaglia è completa! Premi X per fargliela indossare");
+  if (typeof albumUiEvent === 'function') albumUiEvent('pezzo', { i });
+  gatHud(); }
 const gatNear = () => hypot(HERO.x - GAT.x, HERO.z - GAT.z) < 3.6;
 // on her back, or off beside her
 function gatRide() {

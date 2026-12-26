@@ -585,6 +585,7 @@ function frame(now) {
   if (HERO.on) {
     // the hero (hero.js): keys or the on-screen stick move him, the mouse or a finger turns the camera
     const c = heroStep(dt, F[TIME], dyw, dpt, clamp(kf - kb - JOY[1], -1, 1), clamp(kr - kl + JOY[0], -1, 1), ks || hypot(JOY[0], JOY[1]) > 0.85);
+    if (typeof albumUiTick === 'function') albumUiTick(dt);
     foesStep(dt, F[TIME]); gatStep(dt, F[TIME]); gatHud(); panStep(dt, F[TIME]); piecesStep();
     F[CX] = x = c[0]; F[CY] = y = c[1]; F[CZ] = z = c[2]; F[YAW] = c[3]; F[PIT] = c[4]; F[VX] = F[VY] = F[VZ] = 0;
   } else {
@@ -609,6 +610,8 @@ function frame(now) {
 }
 
 // input and menu
+try { albumUiInit({ root: document.body, data: IMPRESE, store: localStorage, say: heroSay, sound: evSound }); } catch {}
+addEventListener('keydown', (e) => { if (e.code === 'KeyB' && !e.repeat && !body.classList.contains('l') && typeof albumUiOpen === 'function' && typeof albumUiClose === 'function') $('album')?.hidden ? albumUiOpen() : albumUiClose(); });
 const key = (e, v) => {
   switch (e.code) {
     case 'KeyW': kf = v; break; case 'KeyS': kb = v; break; case 'KeyA': kl = v; break; case 'KeyD': kr = v; break;

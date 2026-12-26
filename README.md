@@ -15,7 +15,8 @@ in groppa e scendere; X (o 🛡) per la sua armatura di bronzo e blu, quando avr
 N (o "Mappa" nel menu) apre la mappa del regno.
 Oltre la porta ovest c'è la Giungla di Smeraldo: alberi giganti, liane, felci e un tempio a gradoni in rovina con i
 quattro pezzi dell'armatura di Gattaglia (due sulle terrazze, uno tra le colonne dietro, uno sull'altare in cima).
-Nella giungla si nasconde Graffiombra, la pantera nera di Lord Vipero: tre colpi di spada e scappa. Gli stessi comandi sono anche pulsanti sullo schermo; su tablet il pollice
+Nella giungla si nasconde Graffiombra, la pantera nera di Lord Vipero: tre colpi di spada e scappa.
+B (o "Album" nel menu) apre l'album delle imprese: otto imprese, una gemma per ciascuna e il gran finale contro Lord Vipero. Gli stessi comandi sono anche pulsanti sullo schermo; su tablet il pollice
 sinistro fa da joystick.
 
 In volo: W A S D per volare, Q / E giù e su, mouse per guardarsi intorno, M per la musica, Esc per il menu.

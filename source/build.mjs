@@ -7,12 +7,12 @@ import { transformSync } from 'esbuild';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // concatenation order matters
-const FILES = ['math.js', 'quality.js', 'layout.js', 'sh_base.js', 'sh_scene.js', 'sh_light.js', 'sh_fx.js', 'meshes.js', 'plants.js', 'jungle.js', 'city.js', 'castles.js', 'events.js', 'world.js', 'collide.js', 'hero.js', 'foes.js', 'tiger.js', 'mappa.js', 'ponte.js', 'album.js', 'main.js', 'music.js'];
+const FILES = ['math.js', 'quality.js', 'layout.js', 'sh_base.js', 'sh_scene.js', 'sh_light.js', 'sh_fx.js', 'meshes.js', 'plants.js', 'jungle.js', 'city.js', 'castles.js', 'events.js', 'world.js', 'collide.js', 'hero.js', 'foes.js', 'tiger.js', 'mappa.js', 'ponte.js', 'album.js', 'albumui.js', 'main.js', 'music.js'];
 const dev = process.argv.includes('--dev'), readable = dev || process.argv.includes('--readable'), unpacked = process.argv.includes('--unpacked');
 const out = dev ? 'dev.html' : 'index.html';
 if (dev) FILES.push('dev.js');
 
-let js = FILES.map((f) => readFileSync(path.join(here, 'src', f), 'utf8')).join('\n');
+let js = `const IMPRESE = ${readFileSync(path.join(here, 'data/imprese.json'), 'utf8')};\n` + FILES.map((f) => readFileSync(path.join(here, 'src', f), 'utf8')).join('\n');
 const tpl = readFileSync(path.join(here, 'template.html'), 'utf8');
 // everything runs inside one async function; startup errors are shown on screen
 const wrap = (body) => `(async()=>{${body}\n})().catch(e=>{console.error(e);window.__err=e.message;document.body.className='l e';document.getElementById('s').textContent=(e.cause?'':'Failed to start: ')+e.message});`;
