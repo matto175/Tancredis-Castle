@@ -57,6 +57,7 @@ button, a { padding: 0; border: 0; background: none; font: inherit; letter-spaci
 #d::before { inset: .22em; z-index: 0; background: none; box-shadow: inset 0 0 0 1px #14171c59; }
 #d:hover, #f a:hover { filter: brightness(1.12); }
 #d:active { filter: brightness(.95); }
+#sv { font-size: .95em; text-align: center; color: #f6d9a8; } #sv:empty { display: none; }
 #d:focus-visible { outline-color: #14171c; outline-offset: -.35em; }
 /* detail level: three segments, the current one lit, the others reload the page with theirs */
 .q + .q { margin-top: .5em; }
@@ -138,6 +139,8 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
 #hp b { margin-right: .6em; color: #e8433f; letter-spacing: .1em; } #hp i { font-style: normal; color: #f2eadb40; }
 .hero .p #o { display: block; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* a phone on its side: a smaller title, so that the menu fits */
+@media (pointer: coarse) and (max-height: 430px), (pointer: coarse) and (orientation: portrait) and (max-width: 430px) { h1 { font-size: 2.4em; } #p { margin: .3em 0 .6em; } #g { gap: .4em; } #d { padding: .4em; } }
 </style>
 </head>
 <body class=l>
@@ -149,10 +152,11 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
     <p id=s>Costruisco la città…</p>
     <div id=g>
       <button id=d>Entra</button>
+      <p id=sv></p>
       <p id=q class=q><span>Dettaglio</span><button>Basso</button><button>Medio</button><button>Alto</button></p>
       <p id=t class=q><span>Ora</span><button>Alba</button><button>Giorno</button><button>Tramonto</button><button>Notte</button></p>
       <p class="q events"><span>Eventi</span><span id=e><button>Tempesta</button><button>Drago</button><button>Battaglia</button><button>Ombre</button></span><button id=albumButton aria-controls=album aria-expanded=false title="Album (B)" hidden>Album</button><button id=mapButton aria-pressed=false title="Mappa (N)">Mappa</button></p>
-      <p class=q><span>Ponte</span><button id=po>Vai verso Virginia Bay</button></p>
+      <p class=q><span>Ponte</span><button id=po>Vai verso Virginia Bay</button><button id=sn style=display:none>Riparti dal viale</button></p>
     </div>
   </div>
   <div id=r>

@@ -677,7 +677,7 @@ const touch = (e) => {
 for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) canvas.addEventListener(n, touch, { passive: false });
 
 // the scene keeps rendering, blurred, behind the menu
-const ui = (m) => { if (dead) return; menu = m; body.className = m ? 'm' : document.pointerLockElement ? 'g p' : 'g'; if (m) release(); };
+const ui = (m) => { if (dead) return; if (m) salva(); menu = m; body.className = m ? 'm' : document.pointerLockElement ? 'g p' : 'g'; if (m) release(); };
 $('d').onclick = () => {
   ui(false); $('d').textContent = 'Riprendi';
   // phones: full screen and landscape; if refused the style sheet still rotates the page
@@ -714,7 +714,7 @@ document.documentElement.classList.toggle('hero', !!HERO.on);
 lookAt(...POSES[4]); // the scene opens on viewpoint 5: the garden quarter, the king's castle against the sun
 heroPlace(HERO_START[0], HERO_START[2], HERO_START[3]); // and the hero on the south avenue, facing the castle
 await say('Faccio entrare la luce…', 1);
-render(); await Q.onSubmittedWorkDone();
+render(); await Q.onSubmittedWorkDone(); salvaInizio();
 setTimeout(() => { keep('atlantisLoad', ''); keep('atlantisLost', ''); }, 15e3); // the load counts as survived after 15 s
 if (!AUTO) { ui(true); requestAnimationFrame((t) => { F[LAST] = t; requestAnimationFrame(frame); }); } else { body.className = 'g'; window.__ready = true; }
 ponteFine(); // someone coming over the bridge starts on it, without the menu

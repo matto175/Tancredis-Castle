@@ -26,6 +26,10 @@ Panorami: 1 vista dall'alto, 2 il viale verso il castello, 4 davanti alla porta 
 giardini, 6 la Rocca d'Avorio, 7 la Fortezza delle Serpi, 8 il girotondo, 9 il molo ovest.
 Su telefono e tablet: tieni il dito giù per volare, fallo scorrere per girare.
 
+**La partita si salva da sola** su quel dispositivo e in quel browser: riaprendo il gioco, "Continua" riprende da dove si
+era rimasti (posto, Gattaglia, armatura, ombre sconfitte); "Riparti dal viale" torna all'inizio senza perdere l'album. Il
+codice è in `source/src/salva.js`.
+
 ## Com'è fatta
 
 - `design/pianta.png`: la pianta della città, decisa prima di scrivere il codice.
