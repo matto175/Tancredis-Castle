@@ -132,7 +132,7 @@ fn dragonFire(t: f32) -> f32 {
   return b;
 }
 fn dragonAt(lp: vec3f, ln: vec3f, role: u32) -> EvP {
-  let t = view.ev.y; if (t < 0.) { return EvP(vec3f(0., -1e5, 0.), ln); }
+  let t = view.ev.y; if (t < 0. && view.drg[1].z < .5) { return EvP(vec3f(0., -1e5, 0.), ln); }
   let T = view.cam.w; var p = lp; var n = ln;
   // wings beat about the shoulders, the outer part further; the body bobs against them
   let fl = sin(T * 3.9);
@@ -148,6 +148,16 @@ fn dragonAt(lp: vec3f, ln: vec3f, role: u32) -> EvP {
     p = m + (p - m) * vec3f(b * f, b * f, b * (1. + .12 * sin(T * 23.)));
   }
   p.y -= .7 * fl;
+  // ridden (drago.js): placed and turned by the rider's uniforms; his fire on the click
+  let D0 = view.drg[0]; let D1 = view.drg[1];
+  if (D1.z > .5) {
+    if (role == 4u) { let m = vec3f(0., 3.6, 22.5); let b = D1.w * (.85 + .15 * sin(T * 31. + lp.z)); p = m + (lp - m) * vec3f(b, b, D1.w * (1. + .12 * sin(T * 23.))); p.y -= .7 * fl; }
+    let cy = cos(D0.w); let sy = sin(D0.w); let cp = cos(D1.x); let sp = sin(D1.x);
+    let f = vec3f(sy * cp, sp, -cy * cp); let r0 = vec3f(-cy, 0., -sy); let u0 = cross(f, r0);
+    let r = r0 * cos(D1.y) - u0 * sin(D1.y); let u = u0 * cos(D1.y) + r0 * sin(D1.y);
+    p *= ${DRG_SCALE}; // a smaller dragon to ride, so his rider shows
+    return EvP(D0.xyz + r * p.x + u * p.y + f * p.z, normalize(r * n.x + u * n.y + f * n.z));
+  }
   // along the spline: position, heading and the turn's sideways pull (for the bank)
   let s = t / ${DRAG_STEP} + 1.; let i = min(i32(s), ${DRAG_PATH.length - 3}); let u = s - f32(i);
   let a = DPATH[i - 1]; let b = DPATH[i]; let c = DPATH[i + 1]; let d = DPATH[i + 2];
@@ -199,7 +209,7 @@ fn heroAt(lp: vec3f, ln: vec3f, role: u32, part: u32) -> EvP {
   if (role == 1u && part == 2u) { let c = vec3f(.32, .92, p.z); p = c + (p - c) * pw * (1. + .15 * sin(T * 30. + p.z * 9.)); }
   // the wrist turns the blade up along the arm as he raises it (and over the shoulder in the wind-up)
   if (role == 1u && part >= 1u) { let c = vec3f(.32, .92, .08); let wr = 1.5708 * up; p = c + rotX(p - c, wr); n = rotX(n, wr); }
-  let rd = view.cat[1].w;
+  let rd = max(view.cat[1].w, view.drg[1].z);
   if (role == 3u || role == 4u) {
     let s = select(-1., 1., role == 3u); let hip = vec3f(s * .115, .95, 0.);
     let ang = (s * sw * a + air * select(-.5, .35, role == 3u)) * (1. - rd) - .35 * rd; p = hip + rotX(p - hip, ang); n = rotX(n, ang);
@@ -230,7 +240,7 @@ fn heroAt(lp: vec3f, ln: vec3f, role: u32, part: u32) -> EvP {
   if (role == 7u) { let w = H3.w; let k = select(0., 1., w >= 0. && w < .7); let g = 1. + w * 14.; p = vec3f(p.x * g, p.y * (1. - w), p.z * g) * k; }
   if (role == 8u) { let k = select(0., 1., tr > .25 && tr < 1.) * step(.25, fract(T * 13.)); let b = vec3f(.31, 3.05, .05); p = b + (p - b) * k; }
   // he grows when transformed, bobs as he walks
-  let s = 1. + .3 * pw; p *= s; p.y += select(abs(sin(H2.x)) * .05 * sp * (1. - air), .17 + abs(sin(view.cat[1].x * 2.)) * .04 * sp, rd > .5);
+  let s = (1. + .3 * pw) * (1. + .3 * view.drg[1].z); p *= s; p.y += select(abs(sin(H2.x)) * .05 * sp * (1. - air), .17 + abs(sin(view.cat[1].x * 2.)) * .04 * sp, rd > .5);
   let c = cos(H.w); let sn = sin(H.w); let rt = vec3f(c, 0., sn); let fw = vec3f(sn, 0., -c);
   return EvP(H.xyz + rt * p.x + vec3f(0., p.y, 0.) + fw * p.z, normalize(rt * n.x + vec3f(0., n.y, 0.) + fw * n.z));
 }

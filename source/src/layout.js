@@ -203,6 +203,7 @@ const DRAG_STEP = 2.5, DRAG_PATH = (() => {
   return P;
 })();
 const DRAG_T = (DRAG_PATH.length - 3) * DRAG_STEP;
+const DRG_SCALE = 0.45; // the dragon's size when the hero rides him (drago.js)
 // breathing fire, in seconds of the flight (fades in and out over 0.4 s)
 const DRAG_FIRE = [[19, 22.5], [31, 34.5]];
 // the sea battle in the harbour bay: the king's three ships head east nearer the city, the two black ships west

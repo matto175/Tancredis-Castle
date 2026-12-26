@@ -63,7 +63,8 @@ struct View {
   lodc: vec4f, // LOD reference point; w: 1 / the level's distance scale
   lodb: vec4f, // x: minimum LOD distance (baked maps on Medium/Low: never the finest)
   ev: vec4f, // events (Tancredi's Castle): storm 0-1, seconds into the dragon's flight, seconds into the sea battle (< 0: off), the fleets' presence 0-1
-  hero: vec4f, hero2: vec4f, hero3: vec4f, foe: array<vec4f, 24>, cat: array<vec4f, 6>, // Gattaglia and Graffiombra (tiger.js gatU, jungle.js panU), three each // the shadow soldiers (foes.js foesU), two each
+  hero: vec4f, hero2: vec4f, hero3: vec4f, foe: array<vec4f, 24>, cat: array<vec4f, 6>, drg: array<vec4f, 2>, // the ridden dragon (drago.js drgU)
+   // Gattaglia and Graffiombra (tiger.js gatU, jungle.js panU), three each // the shadow soldiers (foes.js foesU), two each
   // the hero (hero.js heroU): place and facing; walk clock, speed, swing, shown; power, transformation, in the air, wave
 }
 `;

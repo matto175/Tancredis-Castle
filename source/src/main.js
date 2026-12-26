@@ -72,9 +72,9 @@ const waterBG = [0, 1, 2, 3, 4].map((m) => blitBG(mipView(tWater, m)));
 
 // views
 // main, mirror and shadow views each have a uniform block (struct View in sh_base.js)
-const NU = 320, V_MAIN = 0, V_MIR = 1, V_SH = 2;
+const NU = 328, V_MAIN = 0, V_MIR = 1, V_SH = 2;
 const UB = [0, 1, 2].map(() => new Float32Array(NU)), ubo = UB.map(() => device.createBuffer({ size: NU * 4, usage: BU.UNIFORM | BU.COPY_DST }));
-const O_SM = 48, O_CAM = 112, O_RES = 116, O_JIT = 120, O_SUN = 124, O_SUNC = 128, O_RIGHT = 132, O_UP = 136, O_FWD = 140, O_PL = 144, O_PULSE = 168, O_MISC = 172, O_LODC = 176, O_LODB = 180, O_EV = 184, O_HERO = 188, O_FOE = 200, O_TIG = 296;
+const O_SM = 48, O_CAM = 112, O_RES = 116, O_JIT = 120, O_SUN = 124, O_SUNC = 128, O_RIGHT = 132, O_UP = 136, O_FWD = 140, O_PL = 144, O_PULSE = 168, O_MISC = 172, O_LODC = 176, O_LODB = 180, O_EV = 184, O_HERO = 188, O_FOE = 200, O_TIG = 296, O_DRG = 320;
 const TANH = tan(30 * DEG), NEAR = 0.3, EXPO = EXPO_ORA;
 // sun at the ground: atmospheric transmittance x 1.35 (keeps sunlit paving warm rather than grey)
 const AT = atmo(), SUNC = AT.Ts.map((t, i) => t * E0 * 1.35 * SUNK * (NIGHT ? [0.7, 0.85, 1.25][i] : 1));
@@ -420,7 +420,7 @@ const evTick = (t) => {
 const evKey = (k) => {
   const t = F[TIME], go = (i) => { if (HERO.on) return; lookAt(...EV_POSES[i]); F[VX] = F[VY] = F[VZ] = 0; };
   if (k === 'T') { EV.stormOn = !EV.stormOn; if (EV.stormOn) go(0); }
-  else if (k === 'G') { EV.dragT = t; go(1); }
+  else if (k === 'G') { if (HERO.on) { drgMount(); return; } EV.dragT = t; go(1); }
   else { EV.warOn = !EV.warOn; if (EV.warOn) { if (EV.warW === 0) EV.warT = t; go(2); } }
   if (k === 'V' && EV.warOn) evSound('V');
 };
@@ -441,7 +441,7 @@ function render() {
   let mir = MIRROR ? 1 - sstep(170, 235, cy) : 0;
   for (let k = 0; k < 5; k++) { const o = O_PL + k * 4; if (U[o + 1] * WATER + U[o + 3] < -445) mir = 0; }
   U[O_PULSE + 3] = mir;
-  evTick(t); heroU(t); foesU(t); gatU(t); for (const B of UB) { B.set(EVU, O_EV); B.set(HU, O_HERO); B.set(FOE_U, O_FOE); B.set(GU, O_TIG); }
+  evTick(t); heroU(t); foesU(t); gatU(t); for (const B of UB) { B.set(EVU, O_EV); B.set(HU, O_HERO); B.set(FOE_U, O_FOE); B.set(GU, O_TIG); B.set(drgU(), O_DRG); }
   if (CASC) {
     // cascade: a 92 m box around the point 36 m ahead of the camera
     shadowMat(O_SM, cx + U[O_FWD] * 36, cy + U[O_FWD + 1] * 36, cz + U[O_FWD + 2] * 36, 46, -420, 700, CASC, true);
@@ -584,7 +584,8 @@ function frame(now) {
   let x, y, z;
   if (HERO.on) {
     // the hero (hero.js): keys or the on-screen stick move him, the mouse or a finger turns the camera
-    const c = heroStep(dt, F[TIME], dyw, dpt, clamp(kf - kb - JOY[1], -1, 1), clamp(kr - kl + JOY[0], -1, 1), ks || hypot(JOY[0], JOY[1]) > 0.85);
+    const mfk = clamp(kf - kb - JOY[1], -1, 1), mrk = clamp(kr - kl + JOY[0], -1, 1), rk = ks || hypot(JOY[0], JOY[1]) > 0.85;
+    const c = DRG.on ? drgStep(dt, F[TIME], dyw, dpt, mfk, mrk, rk) : heroStep(dt, F[TIME], dyw, dpt, mfk, mrk, rk);
     if (typeof albumUiTick === 'function') albumUiTick(dt);
     foesStep(dt, F[TIME]); gatStep(dt, F[TIME]); gatHud(); panStep(dt, F[TIME]); piecesStep();
     F[CX] = x = c[0]; F[CY] = y = c[1]; F[CZ] = z = c[2]; F[YAW] = c[3]; F[PIT] = c[4]; F[VX] = F[VY] = F[VZ] = 0;
@@ -699,7 +700,7 @@ const heroMode = (on) => {
 };
 // on-screen buttons: lightning (raise the sword; a ring fills while it rests), sword, jump, flight; the stick on touch
 const hb = (id, f) => { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); f(); }); b.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true }); };
-hb('up', () => { HERO.powerQ = 1; }); hb('us', () => { HERO.swingQ = 1; }); hb('uj', () => { HERO.jumpQ = 1; }); hb('uf', () => heroMode(!HERO.on)); hb('ur', () => gatRide()); hb('ua', () => gatArmour());
+hb('up', () => { HERO.powerQ = 1; }); hb('us', () => { HERO.swingQ = 1; }); hb('uj', () => { HERO.jumpQ = 1; }); hb('uf', () => heroMode(!HERO.on)); hb('ur', () => gatRide()); hb('ua', () => gatArmour()); hb('ud', () => drgMount());
 const stick = (x, y, x0, y0) => { const k = $('uk'); if (x0 < 0) { k.style.display = 'none'; return; } k.style.display = 'block'; k.style.setProperty('--x', x); k.style.setProperty('--y', y); if (y0 !== undefined) { k.style.left = x0 + 'px'; k.style.top = y0 + 'px'; } };
 let upLast = -1;
 const heroHud = (t) => { const d = t - HERO.pT, c = d < POWER_T ? 1 - d / POWER_T : d < POWER_T + POWER_REST ? (d - POWER_T) / POWER_REST : 1, q = round(c * 40) / 40; if (q !== upLast) { upLast = q; $('up').style.setProperty('--c', q); $('up').classList.toggle('rest', d >= POWER_T && d < POWER_T + POWER_REST); } };

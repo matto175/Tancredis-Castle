@@ -73,4 +73,5 @@ function gatHud() {
   const r = $('ur'), a = $('ua'); if (!r) return;
   r.classList.toggle('on', !!(HERO.ride || (GAT.met && gatNear()))); r.textContent = HERO.ride ? '⬇️' : '🐯';
   a.classList.toggle('on', !!GAT.met); a.classList.toggle('rest', gatHave() < GAT_PIECES);
+  const d = $('ud'); if (d) { d.classList.toggle('on', !!HERO.on); d.textContent = DRG.on ? '⬇️' : '🐉'; }
 }
