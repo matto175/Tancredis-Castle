@@ -569,7 +569,7 @@ function frame(now) {
   F[LAST] = now;
   let dt = dtr / 1000; if (dt > 0.1) dt = 0.1;
   if (DYN && !FPS && dtr < 1e3 && (dynT += dtr) > 0) { dynN++; if (dtr > dynMax) dynMax = dtr; if (dynT > (menu ? 400 : 1000)) tune(); }
-  F[TIME] += dt; F[DT] = dt;
+  F[TIME] += dt; F[DT] = dt; ponteFrame(F[TIME]);
   // touch: the finger's offset from where it went down steers like a joystick
   if (tId >= 0) {
     const tr = 4 / min(innerWidth, innerHeight); let jx = (tx - tx0) * tr, jy = (ty - ty0) * tr;
@@ -676,6 +676,7 @@ $('d').onclick = () => {
   if (mob) document.documentElement.requestFullscreen?.()?.then(() => screen.orientation.lock('landscape')).catch(() => 0); else capture();
 };
 $('o').onclick = () => ui(true);
+$('po').onclick = () => { heroMode(1); heroPlace(0, 628, PI); $('d').click(); };
 canvas.addEventListener('click', capture);
 document.addEventListener('pointerlockchange', () => { if (!mob && !HERO.on) ui(!document.pointerLockElement); });
 // detail buttons: the current level is lit, the others reload with theirs
@@ -708,3 +709,4 @@ await say('Faccio entrare la luce…', 1);
 render(); await Q.onSubmittedWorkDone();
 setTimeout(() => { keep('atlantisLoad', ''); keep('atlantisLost', ''); }, 15e3); // the load counts as survived after 15 s
 if (!AUTO) { ui(true); requestAnimationFrame((t) => { F[LAST] = t; requestAnimationFrame(frame); }); } else { body.className = 'g'; window.__ready = true; }
+ponteFine(); // someone coming over the bridge starts on it, without the menu
