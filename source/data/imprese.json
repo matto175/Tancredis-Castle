@@ -1,0 +1,79 @@
+{
+  "versione": 1,
+  "imprese": [
+    {
+      "id": "ombre", "evento": "ombra", "conta": "volte", "totale": 5,
+      "titolo": "I soldati d'ombra",
+      "racconto": "I soldati d'ombra di Lord Vipero si avvicinano al castello. Tancredi il Prode alza la Spada del Tuono: con la sua luce li farà svanire come fumo al mattino!",
+      "obiettivo": "Fai svanire 5 soldati d'ombra (tasto Z).",
+      "gemma": { "nome": "Gemma dell'Alba", "colore": "#7cc8ff" },
+      "frase_vittoria": "Bravissimo! Le ombre sono svanite e il castello è al sicuro!"
+    },
+    {
+      "id": "gattaglia", "evento": "gattaglia", "conta": "secondi", "totale": 30,
+      "titolo": "La tigre Gattaglia",
+      "racconto": "Sul viale del castello aspetta Gattaglia, una tigre color miele, giocherellona e curiosissima: annusa tutto e tutti! Fatti annusare, salile in groppa e corri con lei.",
+      "obiettivo": "Cavalca Gattaglia per 30 secondi (tasto R).",
+      "gemma": { "nome": "Gemma del Coraggio", "colore": "#ff9a2e" },
+      "frase_vittoria": "Evviva! Gattaglia fa le fusa: adesso tu e lei siete una squadra!"
+    },
+    {
+      "id": "armatura", "evento": "pezzo", "conta": "diversi", "totale": 4,
+      "titolo": "L'armatura nel tempio",
+      "racconto": "Maga Selene parla di un antico tempio nella Giungla di Smeraldo. Tra i gradini e le colonne sono nascosti i quattro pezzi dell'armatura di bronzo di Gattaglia. Trovali tutti!",
+      "obiettivo": "Trova i 4 pezzi dell'armatura di Gattaglia nel tempio.",
+      "gemma": { "nome": "Gemma del Sole", "colore": "#ffd23f" },
+      "frase_vittoria": "Fantastico! Con l'armatura di bronzo Gattaglia splende come il sole!"
+    },
+    {
+      "id": "graffiombra", "evento": "graffiombra", "conta": "volte", "totale": 1,
+      "titolo": "Graffiombra nella giungla",
+      "racconto": "Nella Giungla di Smeraldo si nasconde Graffiombra, la pantera nera di Lord Vipero, veloce come il vento. Ha gli occhi rossi come la brace e sorveglia il tempio. Falla scappare!",
+      "obiettivo": "Scaccia Graffiombra dalla giungla con la spada.",
+      "gemma": { "nome": "Gemma della Giungla", "colore": "#3ccf6e" },
+      "frase_vittoria": "Che agile! Graffiombra è corsa via tra gli alberi e il tempio è libero!"
+    },
+    {
+      "id": "drago", "evento": "drago", "conta": "volte", "totale": 1,
+      "titolo": "Il drago del castello",
+      "racconto": "Un drago rosso dal ventre d'oro vola sopra il castello e soffia scintille. Non è cattivo, ma Lord Vipero lo ha svegliato con un brutto scherzo. Seguilo finché torna a casa!",
+      "obiettivo": "Chiama il drago (tasto G) e guardalo fino alla fine del volo.",
+      "gemma": { "nome": "Gemma di Fuoco", "colore": "#ff4b3a" },
+      "frase_vittoria": "Grande impresa! Il drago sorride e vola sereno oltre le nuvole!"
+    },
+    {
+      "id": "nave", "evento": "battaglia", "conta": "secondi", "totale": 30,
+      "titolo": "La flotta del re",
+      "racconto": "Nella baia del porto due navi nere di Lord Vipero attaccano le navi del re. Corri sul molo, guarda le cannonate e fai il tifo per la flotta del re!",
+      "obiettivo": "Guarda la battaglia nella baia per 30 secondi (tasto V).",
+      "gemma": { "nome": "Gemma del Mare", "colore": "#2f6bff" },
+      "frase_vittoria": "Evviva! Le navi nere scappano e la flotta del re resta padrona del mare!"
+    },
+    {
+      "id": "tempesta", "evento": "tempesta", "conta": "secondi", "totale": 20,
+      "titolo": "La grande tempesta",
+      "racconto": "Lord Vipero ha chiamato una tempesta di lampi sul castello. Maga Selene dice a Tancredi: resisti sotto la pioggia e la Spada del Tuono aprirà un varco nel cielo!",
+      "obiettivo": "Resta all'aperto sotto la tempesta per 20 secondi (tasto T).",
+      "gemma": { "nome": "Gemma del Tuono", "colore": "#c9d3e0" },
+      "frase_vittoria": "Ce l'hai fatta! Le nuvole si aprono e la tempesta lascia spazio al sereno!"
+    },
+    {
+      "id": "vipero", "evento": "ombra", "conta": "volte", "totale": 5, "condizione": { "potere": true }, "finale": true,
+      "titolo": "La sfida a Lord Vipero",
+      "racconto": "Hai sette gemme! Lord Vipero, furioso, manda le sue ombre più forti contro Tancredi il Prode. È il momento di alzare la Spada del Tuono e riportare la pace nel regno!",
+      "obiettivo": "Trasformato con la Spada del Tuono, fai svanire 5 ombre.",
+      "gemma": { "nome": "Gemma della Pace", "colore": "#a45cff" },
+      "frase_vittoria": "Vittoria! Lord Vipero scappa lontano e tutto il regno fa grande festa!"
+    }
+  ],
+  "finale": {
+    "dialogo": [
+      { "chi": "Tancredi", "battuta": "Lord Vipero, i tuoi incantesimi sono finiti! Lascia in pace il nostro regno!" },
+      { "chi": "Lord Vipero", "battuta": "Ah! Non mi fai paura, Tancredi! Nella Fortezza delle Serpi comando ancora io!" },
+      { "chi": "Tancredi", "battuta": "Io non sono solo: ho la Spada del Tuono, Gattaglia, Maga Selene e le gemme!" },
+      { "chi": "Lord Vipero", "battuta": "Oh no, quella luce è troppo forte! Le mie ombre stanno già svanendo tutte!" },
+      { "chi": "Tancredi", "battuta": "Il regno torna a sorridere! Scappa pure lontano e non tornare a fare guai!" },
+      { "chi": "Lord Vipero", "battuta": "Sparisco tra le nuvole! Questa volta hai vinto tu, Tancredi il Prode!" }
+    ]
+  }
+}
