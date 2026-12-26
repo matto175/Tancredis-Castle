@@ -4,7 +4,8 @@
 // blue is hidden in pieces in the jungle temple; once all four are found, X (or the shield button) puts it on or off.
 // State in GAT; gatStep() each frame after heroStep(), gatU() fills View.tig* (read by tigAt() in sh_scene.js).
 const GAT_HOME = [5, 224, PI], GAT_PIECES = 4;
-const GAT = { x: GAT_HOME[0], y: 0, z: GAT_HOME[1], yaw: GAT_HOME[2], vy: 0, ground: 1, ph: 0, sp: 0, met: 0, ready: 0, arm: 0, sit: 0, look: 0, play: 0, playT: 4, spin: 0, idle: 0 };
+const GAT = { x: GAT_HOME[0], y: 0, z: GAT_HOME[1], yaw: GAT_HOME[2], vy: 0, ground: 1, ph: 0, sp: 0, met: 0, ready: 0, arm: 0, sit: 0, look: 0, play: 0, playT: 4, spin: 0, idle: 0, claw: -1, stand: 0, standT: 0, tf: -1, grow: 0 };
+const CAT2 = new Float32Array(4); // claw 0-1 (-1 none), standing 0-1, transformation glow 0-1, armour grown 0-1
 const GU = new Float32Array(24);
 let gatGot = 0; try { gatGot = +(localStorage.tcPezzi || 0); } catch {}
 const gatHave = () => { let n = 0; for (let i = 0; i < GAT_PIECES; i++) if (gatGot >> i & 1) n++; return n; };
@@ -21,13 +22,30 @@ function gatRide() {
 }
 function gatArmour() {
   if (gatHave() < GAT_PIECES) { heroSay(`L'armatura di Gattaglia è nascosta nel tempio della giungla (${gatHave()} di ${GAT_PIECES} pezzi)`); return; }
-  GAT.arm = !GAT.arm; evSound(GAT.arm ? 'H' : 'J'); heroSay(GAT.arm ? 'Armatura di bronzo, a posto!' : 'Via l\'armatura, Gattaglia gioca!'); gatHud();
+  if (GAT.tf >= 0) return;
+  if (GAT.arm) { GAT.arm = 0; evSound('J'); heroSay('Via l\'armatura, Gattaglia gioca!'); gatHud(); return; }
+  // her own transformation: she rears up and roars, a shimmer runs along her and the temple's armour grows onto her
+  GAT.tf = 0; GAT.standT = HERO.ride ? 0 : 2.4; evSound('Y'); heroSay('Ruggito di Bronzo!'); gatHud();
 }
+// up on her hind legs with a roar (Q or the paw button); the roar sends Graffiombra running if she is close
+function gatStand() {
+  if (!GAT.met) return;
+  if (HERO.ride) { heroSay('Scendi da Gattaglia per farla alzare in piedi'); return; }
+  GAT.standT = 2.2; evSound('Y');
+  if (PAN.st >= 1 && PAN.st <= 4 && hypot(PAN.x - GAT.x, PAN.z - GAT.z) < 12) { PAN.st = 5; PAN.t = 0; heroSay('Il ruggito di Gattaglia fa scappare Graffiombra!'); }
+}
+// a big swipe of her paw (the click while riding her, hero.js): longer reach and stronger than the sword
+function gatClaw() { GAT.claw = 0; }
 function gatPlace(x, z, yaw) { GAT.x = x; GAT.z = z; GAT.yaw = yaw; surfaceAt(x, z, 300); GAT.y = COL[0] - CLEAR; GAT.vy = 0; GAT.ground = 1; GAT.ready = 1; }
 // one frame (after the hero's)
 function gatStep(dt, t) {
   const G = GAT, H = HERO;
   if (!G.ready) gatPlace(G.x, G.z, G.yaw);
+  if (G.claw >= 0) { G.claw += dt / 0.5; if (G.claw >= 1) G.claw = -1; }
+  if (G.standT > 0) G.standT -= dt;
+  G.stand += ((G.standT > 0 && !H.ride ? 1 : 0) - G.stand) * min(dt * (G.standT > 0 ? 5 : 3.5), 1);
+  if (G.tf >= 0) { G.tf += dt; if (G.tf >= 1.2 && !G.arm) { G.arm = 1; G.grow = 0; evSound('H'); } if (G.tf > 2.6) { G.tf = -1; heroSay(H.ride ? 'Gattaglia corazzata, alla carica!' : 'Gattaglia corazzata! Salta e graffia più forte'); } }
+  if (G.arm) G.grow = min(G.grow + dt / 0.6, 1); else G.grow = 0;
   if (H.ride) { // she is where he is; her stride from his
     G.x = H.x; G.z = H.z; G.y = H.y; G.yaw = H.yaw; G.ground = H.ground; G.sp = H.sp; G.ph = H.ph * 0.62; G.sit = max(G.sit - dt * 3, 0); G.play = 0; G.spin = 0;
     G.look += (0 - G.look) * min(dt * 4, 1); return;
@@ -65,6 +83,7 @@ function gatStep(dt, t) {
 function gatU(t) {
   const G = GAT;
   GU[0] = G.x; GU[1] = G.y; GU[2] = G.z; GU[3] = G.yaw; GU[4] = G.ph; GU[5] = G.sp; GU[6] = G.arm ? 1 : 0; GU[7] = HERO.ride && HERO.on ? 1 : 0;
+  CAT2[0] = G.claw; CAT2[1] = G.stand; CAT2[2] = G.tf >= 0 ? min(G.tf / 0.4, 1, (2.6 - G.tf) / 0.6) : 0; CAT2[3] = G.arm ? G.grow : 0;
   GU[8] = G.sit; GU[9] = G.ground ? 0 : 1; GU[10] = G.look; GU[11] = 1 + 2 * gatGot; // shown, and which pieces are found
   panU(t, GU); return GU;
 }
@@ -72,6 +91,7 @@ function gatU(t) {
 function gatHud() {
   const r = $('ur'), a = $('ua'); if (!r) return;
   r.classList.toggle('on', !!(HERO.ride || (GAT.met && gatNear()))); r.textContent = HERO.ride ? '⬇️' : '🐯';
+  const q = $('uq'); if (q) q.classList.toggle('on', !!GAT.met && !HERO.ride);
   a.classList.toggle('on', !!GAT.met); a.classList.toggle('rest', gatHave() < GAT_PIECES);
   const d = $('ud'); if (d) { d.classList.toggle('on', !!HERO.on); d.textContent = DRG.on ? '⬇️' : '🐉'; }
 }

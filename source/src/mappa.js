@@ -6,10 +6,28 @@ const toggleMappa = (() => {
   const scale = 180 / bridgeEnd;
   const radius = r => r <= bridgeEnd ? r * scale : 180 + 105 * (1 - bridgeEnd / r);
   const sheet = document.createElement('canvas'), panel = document.createElement('canvas');
-  let ctx, frame;
+  let ctx, frame, hover = -1;
+  // quick travel: a touch or a click on a gold star takes the hero there (on Gattaglia's back if he rides her)
+  const MAP_GO = [[0, 40, 0, 'Castello'], [0, 442, 0, 'Viale sud'], [5, 232, PI, 'Casa di Gattaglia'], [0, 600, 0, 'Molo e ponte'], [-560, -75, -PI / 2, 'Tempio della giungla'], [-1550, -1500, PI, "Rocca d'Avorio"], [1750, -880, PI, 'Fortezza delle Serpi']];
+  const mapXY = (x, z) => { const r = hypot(x, z), k = r ? radius(r) / r : scale; return [mid + x * k, mid + z * k]; };
+  function mapPick(e) {
+    const b = panel.getBoundingClientRect(), px = (e.clientX - b.left) / b.width * size, py = (e.clientY - b.top) / b.height * size;
+    let best = -1, bd = 34; MAP_GO.forEach((d, i) => { const [x, y] = mapXY(d[0], d[1]), q = hypot(x - px, y - py); if (q < bd) { bd = q; best = i; } });
+    return best;
+  }
+  function mapGo(i) {
+    const [x, z, yaw, name] = MAP_GO[i];
+    if (typeof DRG !== 'undefined') DRG.on = 0;
+    if (!HERO.on) heroMode(1);
+    heroPlace(x, z, yaw); HERO.vx = HERO.vz = HERO.vy = 0;
+    if (HERO.ride) gatPlace(x, z, yaw);
+    toggle(); heroSay(name);
+  }
   function paint() {
     sheet.width = sheet.height = panel.width = panel.height = size * 2;
     panel.id = 'mapPanel';
+    panel.addEventListener('pointermove', (e) => { hover = mapPick(e); panel.style.cursor = hover >= 0 ? 'pointer' : 'default'; });
+    panel.addEventListener('pointerdown', (e) => { e.stopPropagation(); const i = mapPick(e); if (i >= 0) mapGo(i); });
     panel.setAttribute('aria-label', 'Mappa del castello, nord in alto');
     document.getElementById('c').after(panel); // under the HUD and the hero's buttons
     ctx = panel.getContext('2d');
@@ -105,10 +123,16 @@ const toggleMappa = (() => {
     label('Molo sud', 18, (bridgeStart + bridgeEnd) * scale / 2, 'left');
     label('▲', 0, -258);
     label('N', 0, -234);
-    label('Distanze ridotte oltre il molo', 0, 271);
+    label('Tocca una stella per andarci', 0, 271);
   }
   function draw() {
     ctx.drawImage(sheet, 0, 0, size, size);
+    MAP_GO.forEach((d, i) => {
+      const [x, y] = mapXY(d[0], d[1]), h = i === hover, r = h ? 13 : 9;
+      ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = k * PI / 5 - PI / 2, q = k % 2 ? r * 0.45 : r; ctx.lineTo(x + q * cos(a), y + q * sin(a)); } ctx.closePath();
+      ctx.fillStyle = h ? '#fff2c4' : '#f2c14e'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#3a2108'; ctx.stroke();
+      if (h) { ctx.font = 'bold 20px Georgia, serif'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = '#23190f'; ctx.strokeText(d[3], x, y - 18); ctx.fillStyle = '#fff2c4'; ctx.fillText(d[3], x, y - 18); }
+    });
     if (GAT.met && !HERO.ride) { const gr = hypot(GAT.x, GAT.z), gk = gr ? radius(gr) / gr : scale; ctx.beginPath(); ctx.arc(mid + GAT.x * gk, mid + GAT.z * gk, 6, 0, TAU); ctx.fillStyle = '#e8a23a'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#2a1606'; ctx.stroke(); }
     const { x, z, yaw } = HERO, r = hypot(x, z), k = r ? radius(r) / r : scale;
     ctx.save();

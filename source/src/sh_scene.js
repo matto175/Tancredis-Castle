@@ -248,7 +248,8 @@ fn heroAt(lp: vec3f, ln: vec3f, role: u32, part: u32) -> EvP {
 // her haunches when idle, the tail swishing, the head turning to look; her armour only when she wears it
 fn tigAt(lp: vec3f, ln: vec3f, role: u32, part: u32, id: u32) -> EvP {
   let G = view.cat[id * 3u]; let G2 = view.cat[id * 3u + 1u]; let G3 = view.cat[id * 3u + 2u];
-  if (G3.w < .5 || (part == 15u && G2.z < .5 && id == 0u)) { return EvP(vec3f(0., -1e5, 0.), ln); }
+  let C2 = select(vec4f(-1., 0., 0., 1.), view.cat2, id == 0u); // claw, standing, glow, armour grown (Gattaglia only)
+  if (G3.w < .5 || (part == 15u && C2.w < .02 && id == 0u)) { return EvP(vec3f(0., -1e5, 0.), ln); }
   let T = view.cam.w; var p = lp; var n = ln; let sp = G2.y; let air = G3.y; let sit = G3.x * (1. - air);
   let a = min(sp * 2., 1.) * mix(.45, .8, sp) * (1. - air);
   if (role >= 1u && role <= 4u) {
@@ -256,6 +257,10 @@ fn tigAt(lp: vec3f, ln: vec3f, role: u32, part: u32, id: u32) -> EvP {
     let piv = select(vec3f(0., .84, -.6), vec3f(0., .78, .55), front);
     var ang = sin(G2.x) * a * pair + air * select(.7, -.7, front);
     ang = mix(ang, select(-1.2, -1.3, front), sit);
+    let st = C2.y;
+    if (!front) { ang += st * 1.1; }
+    if (front) { ang = mix(ang, -1.1 + .35 * sin(T * 6. + pair), st); }
+    if (front && C2.x >= 0. && (role == 1u || st > .5)) { let c = sin(min(C2.x * 1.25, 1.) * 3.14159); ang -= 2.3 * c * select(1., -.6, role == 2u && C2.x < .5); }
     p = piv + rotX(p - piv, ang); n = rotX(n, ang);
   }
   if (role == 5u) {
@@ -268,6 +273,10 @@ fn tigAt(lp: vec3f, ln: vec3f, role: u32, part: u32, id: u32) -> EvP {
     let nk = vec3f(0., .98, .92); let lk = G3.z + sin(T * .9) * .15 * sit; let nod = sin(G2.x * 2.) * .05 * sp - .12 * sit;
     p = nk + rotY(p - nk, lk); n = rotY(n, lk); p = nk + rotX(p - nk, nod); n = rotX(n, nod);
   }
+  // armour growing in during her transformation, from the body outwards
+  if (part == 15u && id == 0u) { let g = ss(0., 1., C2.w); p = vec3f(0., .9, .1) + (p - vec3f(0., .9, .1)) * (.6 + .4 * g); }
+  // standing on her hind legs: the body pivots up about the hips
+  if (C2.y > 0.) { let hp = vec3f(0., .78, -.6); let a2 = -C2.y * 1.1; p = hp + rotX(p - hp, a2); n = rotX(n, a2); }
   // sitting: the whole body tips back onto the haunches; breathing; a little bob at the trot
   p.y -= .45 * sit;
   if (id == 1u) { p.x *= .86; p.z *= 1.1; p.y *= .94; } // Graffiombra: leaner, longer, lower
@@ -689,6 +698,8 @@ const FLOWERS = array<vec3f, 8>(vec3f(.52, .08, .24), vec3f(.8, .36, .5), vec3f(
       if (k == 21u) { let q = i.lp; let b = sin(q.z * 17. + sin(q.y * 8. + q.x * 3.) * 1.3 + abs(q.x) * 4.); o.alb = mix(o.alb, vec3f(.07, .035, .015), ss(.72, .86, b) * ss(.45, .62, q.y + abs(q.x) * .6 - select(0., .5, q.z > .9))); o.rough = .8; }
       if (k == 7u) { o.metal = 1.; o.rough = .35; o.alb = vec3f(.72, .45, .17); }
       if (k == 14u) { o.rough = .45; o.metal = .3; }
+      // her transformation: a bronze and sky-blue shimmer running along her from the tail to the head
+      let gl = view.cat2.z; if (gl > 0. && k != 23u && k != 24u) { let w = .5 + .5 * sin(i.lp.z * 9. - view.cam.w * 14.); o.alb = mix(o.alb, mix(vec3f(1., .72, .3), vec3f(.45, .8, 1.), w), gl * .85); }
     }
     // a shadow soldier: smoke swirling over the body, flashing pale when struck
     if (abs(i.tint.a * 255. - 247.) < .5) {
