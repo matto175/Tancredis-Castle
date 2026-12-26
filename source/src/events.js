@@ -164,6 +164,8 @@ function meshHero() {
   evMat(mb, M.PAINT, 15);
   ell(mb, 0, 1.3, 0.025, 0.24, 0.21, 0.16, 14);
   for (const s of [1, -1]) ell(mb, s * 0.25, 1.47, 0, 0.13, 0.09, 0.12, 10);
+  // his emblem on the breastplate: a gold thunderbolt
+  evMat(mb, M.FIRE, 1); mb.poly([[0.03, 1.42, 0.19], [-0.06, 1.3, 0.2], [0.0, 1.3, 0.2], [-0.04, 1.18, 0.19], [0.07, 1.33, 0.2], [0.01, 1.33, 0.2]], [0, 0, 1]);
   evMat(mb, M.PAINT, 7); ell(mb, 0, 1.33, 0.155, 0.06, 0.06, 0.02, 8); // gold boss on the chest
   // neck, head, hair, a short beard line, eyes
   evMat(mb, M.PAINT, 12); mb.tube([[0, 1.47, 0, 0.055], [0, 1.58, 0.01, 0.05]], 8, false); ell(mb, 0, 1.68, 0.01, 0.105, 0.125, 0.115, 12);
@@ -355,4 +357,21 @@ function meshTorch() {
 function placeTorches(type, put, gH) {
   const t = type([meshTorch()], K.SOLID, 1e9, 1e9, 1e9, 0, ALWAYS | NO_BAKE | NO_MIRROR);
   for (let z = 120; z <= 440; z += 32) for (const x of [-9, 9]) { if (z > 220 && z < 250) continue; put(t, x, gH(x, z), z, 1.3, Q0, rgb(1, 1, 1, 250 / 255)); }
+}
+
+// a banner on each watch tower's spire: a bronze pole and a blue cloth with the gold thunderbolt of the castle, waving
+// in the shader (tint alpha 251; the cloth's lp.x is its distance from the pole)
+function meshBanner() {
+  const mb = new MB(1 << 11);
+  evMat(mb, M.PAINT, 20); mb.tube([[0, 0, 0, 0.12], [0, 7.5, 0, 0.08]], 8); ell(mb, 0, 7.6, 0, 0.2, 0.2, 0.2, 8);
+  evMat(mb, M.PAINT, 14);
+  for (let i = 0; i < 8; i++) { const x0 = 0.1 + i * 0.6, x1 = x0 + 0.6; sheet(mb, [[x0, 4.4, 0], [x1, 4.4 + (i === 7 ? 0.5 : 0), 0], [x1, 7.3 - (i === 7 ? 0.5 : 0), 0], [x0, 7.3, 0]], [0, 0, 1]); }
+  evMat(mb, M.FIRE, 1);
+  for (const z of [0.03, -0.07]) { const n = [0, 0, z > 0 ? 1 : -1]; mb.poly([[2.7, 7.0, z], [1.9, 5.85, z], [2.45, 5.85, z], [2.05, 4.75, z], [3.1, 6.1, z], [2.5, 6.1, z]].map((p) => n[2] > 0 ? p : p).reverse().map((p, i, a) => n[2] > 0 ? a[a.length - 1 - i] : p), n); }
+  nocol(mb); mb.mat = 0;
+  return mb.build();
+}
+function placeBanners(type, put) {
+  const t = type([meshBanner()], K.SOLID, 1e9, 1e9, 1e9, 0, ALWAYS | NO_BAKE | NO_MIRROR);
+  [40, 46, 36, 40, 46, 36].forEach((h, k) => { const a = TOWERS[k]; put(t, TOWER_R * cos(a), h + 30.5, TOWER_R * sin(a), 1.6, qYaw(0.6), rgb(1, 1, 1, 251 / 255)); });
 }

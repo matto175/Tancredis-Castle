@@ -333,6 +333,8 @@ fn transform(v: VI) -> VO {
   var vp = v.pos; var vn = v.nrm.xyz;
   if (mat == 18u) { let k = kidPose(vp, vn, v.ext, f32(it.tint >> 24u) / 255.); vp = k.p; vn = k.n; }
   var lp = vp * s;
+  // banners (events.js meshBanner, tint alpha 251): the cloth waves more towards its free end
+  if ((mat == 21u || mat == 22u) && (it.tint >> 24u) == 251u && vp.x > .05) { let t = view.cam.w * view.misc.w; let ph = it.p.x * .13 + it.p.z * .07; let k = vp.x / 4.9; lp.z += (sin(t * 3.1 - vp.x * 1.4 + ph) * .55 + sin(t * 5.3 - vp.x * 2.3 + vp.y) * .18) * k * s.x; lp.y -= .25 * k * k * s.y; }
   // torches (events.js meshTorch, tint alpha 250): the flames lick up and down on their own clocks
   if (mat == 22u && (it.tint >> 24u) == 250u) { let fb = vec3f(0., 2.5 * s.y, 0.); let t = view.cam.w * view.misc.w; let ph = it.p.x * 3.1 + it.p.z * 1.7; let f = 1. + .22 * sin(t * 11. + ph + lp.y * 5.) + .12 * sin(t * 23. + ph * 2.); lp = fb + (lp - fb) * vec3f(1. + .08 * sin(t * 17. + ph), f, 1. + .08 * cos(t * 15. + ph)); }
   var q = it.q; var org = it.p.xyz;

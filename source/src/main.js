@@ -619,7 +619,7 @@ addEventListener('keydown', (e) => { if (e.code === 'KeyB' && !e.repeat && !body
 const key = (e, v) => {
   switch (e.code) {
     case 'KeyW': kf = v; break; case 'KeyS': kb = v; break; case 'KeyA': kl = v; break; case 'KeyD': kr = v; break;
-    case 'KeyE': ku = v; break; case 'KeyQ': kd = v; break; case 'ShiftLeft': case 'ShiftRight': ks = v; break;
+    case 'KeyE': ku = v; break; case 'KeyQ': kd = v; if (v && !e.repeat && HERO.on) gatStand(); break; case 'ShiftLeft': case 'ShiftRight': ks = v; break;
     default: if (v && !e.repeat) {
       if (e.code === 'KeyH') { hud = !hud; tsOn = hud && hasTS; info.textContent = ''; }
       else if (e.code === 'KeyC') solid = !solid;
@@ -628,7 +628,6 @@ const key = (e, v) => {
       else if (e.code === 'KeyP') heroMode(!HERO.on);
       else if (e.code === 'KeyR') { if (!HERO.on) heroMode(1); gatRide(); }
       else if (e.code === 'KeyX') gatArmour();
-      else if (e.code === 'KeyQ' && HERO.on) gatStand();
       else if (e.code === 'KeyZ') { if (!HERO.on) heroMode(1); foesOn(!FOES.on); }
       else if (e.code === 'Space') HERO.jumpQ = 1;
       else if (e.code === 'KeyF') HERO.powerQ = 1;
