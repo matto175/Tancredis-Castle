@@ -698,7 +698,8 @@ $('q').querySelectorAll('button').forEach((b, i) => { if (i === 2 - LV) b.classN
 // hero or free flight (P, the wing button): flying starts where the camera is, the hero lands below it
 const heroMode = (on) => {
   on = on ? 1 : 0; if (on === HERO.on) return;
-  if (on) { heroPlace(F[CX], F[CZ], F[YAW]); HERO.on = 1; if (document.pointerLockElement) document.exitPointerLock(); }
+  // he lands under the camera, unless that is water: then back where he last stood, or on the south avenue
+  if (on) { const land = heroFloor(F[CX], F[CZ], 400) > -1e8; if (land) heroPlace(F[CX], F[CZ], F[YAW]); else if (heroFloor(HERO.x, HERO.z, HERO.y + 2) > -1e8) heroPlace(HERO.x, HERO.z, HERO.yaw); else heroPlace(HERO_START[0], HERO_START[2], HERO_START[3]); HERO.on = 1; if (document.pointerLockElement) document.exitPointerLock(); }
   else { HERO.on = 0; if (!menu) capture(); }
   document.documentElement.classList.toggle('hero', !!HERO.on); $('uf').textContent = HERO.on ? '🦅' : '🛡️';
 };
