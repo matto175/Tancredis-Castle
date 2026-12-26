@@ -49,6 +49,12 @@
     return c2.toDataURL('image/png');
   };
   // the hero walked by script: { n frames, mf, mr, run, jumpAt: [frames], yaw (camera) } -> his track every 30 frames
+  // shadow soldiers placed by hand: [{ x, z, st, t, ph }] relative to the hero (st as in foes.js); returns hearts and count
+  window.__foes = (arr, hearts) => { arr.forEach((o, i) => { const f = FOES.list[i]; Object.assign(f, { st: o.st ?? 2, x: HERO.x + o.x, z: HERO.z + o.z, t: o.t ?? 0, ph: o.ph ?? 0, hp: 2, hit: o.hit ?? 0 }); f.y = heroFloor(f.x, f.z, HERO.y + 2); f.yaw = atan2(HERO.x - f.x, -(HERO.z - f.z)); }); if (hearts !== undefined) FOES.hearts = hearts; FOES.beaten = 7; FOES.on = 1; foesHud(); return [FOES.hearts, FOES.beaten]; };
+  // the shadows' game run by script for n frames, the hero swinging every `swing` frames: [hearts, beaten, alive, daze]
+  window.__foeSim = (n, swing) => { heroPlace(0, 236, 0); HERO.on = 1; foesOn(1); const out = [];
+    for (let i = 0; i < n; i++) { F[TIME] += 1 / 60; if (swing && i % swing === 0) HERO.swingQ = 1; const fo = FOES.list.find((f) => f.st === 2 || f.st === 3); if (fo) HERO.camYaw = atan2(fo.x - HERO.x, -(fo.z - HERO.z)); heroStep(1 / 60, F[TIME], 0, 0, 0, 0, 0); HERO.yaw = HERO.camYaw; foesStep(1 / 60, F[TIME]); if (i % 300 === 0) out.push([FOES.hearts, FOES.beaten, FOES.list.filter((f) => f.st).length, FOES.daze]); }
+    return out; };
   window.__heroRun = (o) => {
     const out = []; if (o.at) heroPlace(o.at[0], o.at[1], o.yaw || 0); HERO.on = 1; HERO.camYaw = o.yaw || 0;
     for (let i = 0; i < o.n; i++) { if (o.jumpAt && o.jumpAt.includes(i)) HERO.jumpQ = 1; F[TIME] += 1 / 60; heroStep(1 / 60, F[TIME], 0, 0, o.mf || 0, o.mr || 0, o.run || 0); HERO.camYaw = o.yaw || 0; if (i % 30 === 0) out.push([HERO.x, HERO.y, HERO.z].map((v) => +v.toFixed(2))); }
@@ -68,6 +74,7 @@
       if (o.pose !== undefined) lookAt(...POSES[o.pose]); else if (o.cam) lookAt(...o.cam);
       // the hero: { x, z, yaw, camYaw, camPitch, walk (m/s), swing (0-1), power (seconds into it), air } placed, the camera behind him
       if (o.hero) { const h = o.hero; heroPlace(h.x, h.z, h.yaw || 0); HERO.on = 1; HERO.camYaw = h.camYaw ?? h.yaw ?? 0; HERO.camPitch = h.camPitch ?? -0.12; HERO.camD = h.camD || 6; HERO.pT = h.power === undefined ? -1e9 : F[TIME] + n * dt - h.power; HERO.swing = h.swing ?? -1; HERO.wave = h.wave ?? -1; }
+      if (o.foes) window.__foes(o.foes, o.hearts);
       for (let i = 0; i < n; i++) { F[TIME] += dt; if (o.hero) { const h = o.hero; if (h.swing !== undefined) HERO.swing = h.swing; const c = heroStep(dt, F[TIME], 0, 0, h.walk ? 1 : 0, 0, (h.walk || 0) > 4); HERO.camYaw = h.camYaw ?? h.yaw ?? 0; if (h.air) { HERO.ground = 0; HERO.y += 0; } F[CX] = c[0]; F[CY] = c[1]; F[CZ] = c[2]; F[YAW] = c[3]; F[PIT] = c[4]; } draw(); if (i < n - 1 && i % 8 === 7) await Q.onSubmittedWorkDone(); }
       out.push(grab(o.crop));
     }

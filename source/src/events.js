@@ -202,3 +202,45 @@ function meshHero() {
   return mb.build();
 }
 function placeHero(type, put) { put(type([meshHero()], K.SOLID, 1e9, 1e9, 1e9, 0, ALWAYS | NO_BAKE | NO_MIRROR), 0, 0, 0, 1, Q0, rgb(1, 1, 1, 246 / 255)); }
+
+// a shadow soldier (foes.js), 1.95 m: a body of black smoke in a dark bronze helmet with a crest of spikes, red eyes,
+// a curved blade in the right hand and a round shield on the left arm; wisps of smoke instead of feet. Roles as the
+// hero's: 0 body, 1/2 right/left arm, 3/4 right/left leg, 6 wisps (part = which). Its slot is in the tint's red byte.
+function meshShade() {
+  const mb = new MB(1 << 12);
+  for (const s of [1, -1]) { evMat(mb, M.PAINT, 19, s > 0 ? 3 : 4); mb.tube([[s * 0.13, 1, 0, 0.11], [s * 0.15, 0.55, 0.02, 0.09], [s * 0.13, 0.15, 0, 0.03]], 7); }
+  evMat(mb, M.PAINT, 19);
+  blob(mb, 0, 1.25, 0, 0.25, 0.36, 0.17, 12); blob(mb, 0, 0.95, 0, 0.2, 0.18, 0.14, 10);
+  for (const s of [1, -1]) blob(mb, s * 0.27, 1.52, 0, 0.12, 0.1, 0.12, 8);
+  mb.tube([[0, 1.55, 0, 0.07], [0, 1.65, 0.01, 0.065]], 6, false); blob(mb, 0, 1.76, 0.01, 0.12, 0.14, 0.13, 10);
+  // helmet: dome, cheek guards, a crest of five spikes
+  evMat(mb, M.PAINT, 20);
+  blob(mb, 0, 1.82, -0.005, 0.14, 0.11, 0.15, 10); for (const s of [1, -1]) mb.box(s * 0.1, 1.66, 0.0, s * 0.14, 1.8, 0.11, 0.01);
+  for (let k = 0; k < 5; k++) { const z = -0.12 + k * 0.06; mb.tube([[0, 1.9, z, 0.025], [0, 2.02 - abs(k - 2) * 0.03, z - 0.03, 0.004]], 4); }
+  evMat(mb, M.FIRE, 6); for (const s of [1, -1]) blob(mb, s * 0.05, 1.765, 0.118, 0.035, 0.018, 0.014, 6);
+  // arms; blade (right), shield (left)
+  for (const s of [1, -1]) {
+    const role = s > 0 ? 1 : 2; evMat(mb, M.PAINT, 19, role);
+    mb.tube([[s * 0.28, 1.52, 0, 0.075], [s * 0.33, 1.22, 0.03, 0.06], [s * 0.35, 0.98, 0.08, 0.05]], 7);
+  }
+  evMat(mb, M.PAINT, 20, 1); mb.box(0.32, 0.9, 0.04, 0.38, 1.0, 0.12, 0.01);
+  evMat(mb, M.PAINT, 15, 1);
+  const bz = [0.12, 0.35, 0.6, 0.82, 0.98], bo = [0, 0.03, 0.08, 0.15, 0.24];
+  for (let k = 0; k < 4; k++) sheet(mb, [[0.35, 0.95 + bo[k], bz[k]], [0.35, 0.95 + bo[k + 1], bz[k + 1]], [0.35, 0.95 + bo[k + 1] + 0.07 - k * 0.012, bz[k + 1]], [0.35, 0.95 + bo[k] + 0.08 - k * 0.012, bz[k]]], [1, 0, 0]);
+  // the shield: built flat on its own, then laid on the left forearm facing outwards
+  const sh = new MB(1 << 10); evMat(sh, M.PAINT, 20, 2); sh.lathe([[0, 0.05], [0.24, 0.03], [0.27, 0], [0.27, -0.02], [0, -0.02]], { seg: 14 });
+  evMat(sh, M.PAINT, 9, 2); blob(sh, 0, 0.06, 0, 0.06, 0.03, 0.06, 6);
+  const sb = sh.build(), f = new Float32Array(sb.vb), sg = new Int8Array(sb.vb), b8 = new Uint8Array(sb.vb), i0 = mb.nv;
+  for (let i = 0; i < sb.nv; i++) {
+    const o = i * 5, q = i * 20, x = f[o], y = f[o + 1], z = f[o + 2];
+    mb.mat = b8[q + 16]; mb.ea = b8[q + 17]; mb.eb = b8[q + 18]; mb.ec = b8[q + 19];
+    // y (its axis) points to -x, centred on the left forearm
+    mb.v(-0.42 - y, 1.12 + x, 0.06 + z, -sg[q + 13], sg[q + 12], sg[q + 14]);
+  }
+  for (let k = 0; k < sb.ib.length; k += 3) mb.tri(i0 + sb.ib[k], i0 + sb.ib[k + 1], i0 + sb.ib[k + 2]);
+  // wisps of smoke round the legs
+  for (let i = 0; i < 6; i++) { evMat(mb, M.PAINT, 19, 6, i); blob(mb, 0, 0.3, 0, 0.16, 0.12, 0.16, 7); }
+  nocol(mb); mb.mat = 0;
+  return mb.build();
+}
+function placeFoes(type, put) { const t = type([meshShade()], K.SOLID, 1e9, 1e9, 1e9, 0, ALWAYS | NO_BAKE | NO_MIRROR); for (let i = 0; i < 12; i++) put(t, 0, -1e4, 0, 1, Q0, rgb(i / 255, 1, 1, 247 / 255)); }

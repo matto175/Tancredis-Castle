@@ -58,7 +58,7 @@ function heroStep(dt, t, dyw, dpt, mf, mr, run) {
   // walking clock (two steps a cycle, about 0.75 m a step), the sword
   H.sp = min(sp / 7.5, 1); H.ph += sp * dt * (TAU / 1.5) / (1 + 0.3 * pw);
   if (H.swingQ) { H.swingQ = 0; if (H.swing < 0 && !still) { H.swing = 0; evSound('S'); } }
-  if (H.swing >= 0) { const was = H.swing; H.swing += dt / SWING_T; if (pw > 0.5 && was < 0.45 && H.swing >= 0.45) { H.wave = 0; evSound('W'); } if (H.swing >= 1) H.swing = -1; }
+  if (H.swing >= 0) { const was = H.swing; H.swing += dt / SWING_T; if (was < 0.45 && H.swing >= 0.45) { const wv = pw > 0.5; if (wv) { H.wave = 0; evSound('W'); } foesBlow(pw, wv); } if (H.swing >= 1) H.swing = -1; }
   if (H.wave >= 0) { H.wave += dt; if (H.wave > 0.8) H.wave = -1; }
   // camera behind and above his head; kept out of the ground
   const s = 1 + 0.3 * pw, D = H.camD * s, cp = cos(H.camPitch), hx = H.x, hy = H.y + 1.6 * s, hz = H.z;

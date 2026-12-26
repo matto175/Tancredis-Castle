@@ -231,6 +231,33 @@ fn heroAt(lp: vec3f, ln: vec3f, role: u32, part: u32) -> EvP {
   let c = cos(H.w); let sn = sin(H.w); let rt = vec3f(c, 0., sn); let fw = vec3f(sn, 0., -c);
   return EvP(H.xyz + rt * p.x + vec3f(0., p.y, 0.) + fw * p.z, normalize(rt * n.x + vec3f(0., n.y, 0.) + fw * n.z));
 }
+// a shadow soldier (foes.js, events.js meshShade): walking on wisps, winding up and striking, rising out of the ground,
+// vanishing in a puff
+fn foeAt(lp: vec3f, ln: vec3f, role: u32, part: u32, id: u32) -> EvP {
+  let F0 = view.foe[id * 2u]; let F1 = view.foe[id * 2u + 1u];
+  if (F1.w < -1.5) { return EvP(vec3f(0., -1e5, 0.), ln); }
+  let T = view.cam.w; var p = lp; var n = ln; let rs = min(select(F1.y, F1.y - 10., F1.y > 5.), 1.);
+  let sw = sin(F1.x); let atk = F1.z; let van = F1.w;
+  if (role == 3u || role == 4u) { let s = select(-1., 1., role == 3u); let hip = vec3f(s * .13, 1., 0.); let a = s * sw * .55; p = hip + rotX(p - hip, a); n = rotX(n, a); }
+  if (role == 1u) {
+    let sh = vec3f(.28, 1.52, 0.); var a = -.25 - sw * .3;
+    if (atk >= 0.) { a = select(mix(-.25, -2.8, ss(0., .55, atk)), mix(-2.8, .35, ss(.6, .68, atk)), atk > .6); a = select(a, mix(.35, -.25, ss(.75, 1., atk)), atk > .75); }
+    p = sh + rotX(p - sh, a); n = rotX(n, a);
+  }
+  if (role == 2u) { let sh = vec3f(-.28, 1.52, 0.); let a = -.9 + sw * .15; p = sh + rotX(p - sh, a); n = rotX(n, a); }
+  if (role == 6u) {
+    let fi = f32(part); let ag = T * 1.7 + fi * 1.05; let r = .22 + .1 * sin(T * 2. + fi);
+    p = vec3f(cos(ag) * r, .15 + .25 * fract(T * .6 + fi * .17), sin(ag) * r) + (lp - vec3f(0., .3, 0.)) * (.7 + .5 * sin(T * 3. + fi));
+    if (van >= 0.) { p = vec3f(p.x * (1. + van * 6.), p.y + van * 2.2 + fi * van * .25, p.z * (1. + van * 6.)); }
+  }
+  // rising out of the ground; vanishing: the body shrinks into the puff
+  var s = 1.; if (van >= 0. && role != 6u) { s = max(1. - van * 1.6, 0.); }
+  if (role == 6u && van >= 0.) { s = 1. + van * 1.5; }
+  p = p * s; p.y -= (1. - rs) * 2.1;
+  p.y += abs(sin(F1.x)) * .04;
+  let c = cos(F0.w); let sn = sin(F0.w); let rt = vec3f(c, 0., sn); let fw = vec3f(sn, 0., -c);
+  return EvP(F0.xyz + rt * p.x + vec3f(0., p.y, 0.) + fw * p.z, normalize(rt * n.x + vec3f(0., n.y, 0.) + fw * n.z));
+}
 fn transform(v: VI) -> VO {
   let e = vis[v.ii]; let it = inst[e & 0xffffffu];
   let mat = u32(v.ext.x * 255. + .5);
@@ -261,7 +288,7 @@ fn transform(v: VI) -> VO {
   let evc = it.tint >> 24u;
   if ((mat == 21u || mat == 22u) && evc >= 240u && evc < 250u) {
     let rp = u32(v.ext.z * 255. + .5); var a: EvP;
-    if (evc == 240u) { a = dragonAt(lp, vn, rp / 16u); } else if (evc == 246u) { a = heroAt(lp, vn, rp / 16u, rp & 15u); } else { a = shipAt(lp, vn, rp / 16u, rp & 15u, q, evc - 241u); }
+    if (evc == 240u) { a = dragonAt(lp, vn, rp / 16u); } else if (evc == 246u) { a = heroAt(lp, vn, rp / 16u, rp & 15u); } else if (evc == 247u) { a = foeAt(lp, vn, rp / 16u, rp & 15u, it.tint & 255u); } else { a = shipAt(lp, vn, rp / 16u, rp & 15u, q, evc - 241u); }
     wp = a.p; n = a.n;
   }
   var o: VO;
@@ -453,10 +480,11 @@ fn terrain(p: vec3f, dx: vec3f, dy: vec3f, fw: f32, n: vec3f, tv: vec3f) -> Mt {
 // bambini: skin, hair, bright clothes, trousers (linear albedo)
 // event palettes (events.js): 0 dragon red, 1 dragon gold, 2 wing, 3 horn, 4 timber, 5 sail, 6 king's blue, 7 gold,
 // 8 black hull, 9 dark red sail, 10 smoke, 11 spray; the hero: 12 skin, 13 hair, 14 tunic, 15 armour, 16 cape, 17 leather,
-// 18 trousers. Fire: 0 flame, 1 core, 2 eye, 3 cannon flash, 4 lantern, 5 lightning
-const PAL = array<vec3f, 19>(vec3f(.34, .05, .03), vec3f(.55, .38, .1), vec3f(.2, .05, .04), vec3f(.66, .6, .46), vec3f(.24, .14, .07), vec3f(.74, .72, .66), vec3f(.06, .14, .38), vec3f(.66, .47, .14), vec3f(.035, .035, .045), vec3f(.26, .035, .03), vec3f(.3, .3, .31), vec3f(.82, .87, .9),
-  vec3f(.7, .46, .32), vec3f(.16, .09, .04), vec3f(.06, .13, .42), vec3f(.62, .64, .68), vec3f(.42, .03, .025), vec3f(.2, .11, .05), vec3f(.1, .09, .08));
-const FPAL = array<vec3f, 6>(vec3f(1., .38, .06), vec3f(1., .85, .45), vec3f(1., .8, .1), vec3f(1., .75, .35), vec3f(1., .62, .25), vec3f(.62, .85, 1.));
+// 18 trousers; shadows: 19 smoke, 20 dark bronze. Fire: 0 flame, 1 core, 2 eye, 3 cannon flash, 4 lantern, 5 lightning, 6 shadow eyes
+const PAL = array<vec3f, 21>(vec3f(.34, .05, .03), vec3f(.55, .38, .1), vec3f(.2, .05, .04), vec3f(.66, .6, .46), vec3f(.24, .14, .07), vec3f(.74, .72, .66), vec3f(.06, .14, .38), vec3f(.66, .47, .14), vec3f(.035, .035, .045), vec3f(.26, .035, .03), vec3f(.3, .3, .31), vec3f(.82, .87, .9),
+  vec3f(.7, .46, .32), vec3f(.16, .09, .04), vec3f(.06, .13, .42), vec3f(.62, .64, .68), vec3f(.42, .03, .025), vec3f(.2, .11, .05), vec3f(.1, .09, .08),
+  vec3f(.018, .015, .028), vec3f(.2, .12, .06));
+const FPAL = array<vec3f, 7>(vec3f(1., .38, .06), vec3f(1., .85, .45), vec3f(1., .8, .1), vec3f(1., .75, .35), vec3f(1., .62, .25), vec3f(.62, .85, 1.), vec3f(1., .12, .04));
 const KSKIN = array<vec3f, 4>(vec3f(.86, .6, .46), vec3f(.7, .44, .3), vec3f(.42, .23, .13), vec3f(.22, .11, .06));
 const KHAIR = array<vec3f, 5>(vec3f(.05, .035, .025), vec3f(.16, .08, .035), vec3f(.55, .38, .16), vec3f(.32, .11, .04), vec3f(.025, .02, .018));
 const KCLOTH = array<vec3f, 8>(vec3f(.75, .05, .04), vec3f(.85, .62, .04), vec3f(.1, .35, .78), vec3f(.12, .5, .1), vec3f(.85, .25, .45), vec3f(.9, .3, .03), vec3f(.35, .12, .65), vec3f(.8, .8, .76));
@@ -594,7 +622,7 @@ const FLOWERS = array<vec3f, 8>(vec3f(.52, .08, .24), vec3f(.8, .36, .5), vec3f(
     o.alb = c * (.78 + .3 * h21(vec2f(row, cell))) * (1. - .45 * line(min(fy, 1. - fy) * .42, .02, fw)); o.rough = .32; o.nb = triN(p, dx, dy, w, 2.1, false) * .08;
   } else if (mat == 21u) {
     // painted: dragon scales, ship timbers and sails, smoke, spray (palette entry in uv.x)
-    let k = min(u32(i.uv.x * 255. + .5), 18u); let A = tri(tNoiseA, p, dx, dy, w, 1.4);
+    let k = min(u32(i.uv.x * 255. + .5), 20u); let A = tri(tNoiseA, p, dx, dy, w, 1.4);
     o.alb = PAL[k] * (.82 + .36 * A.r); o.rough = select(.75, .38, k <= 1u || k == 11u);
     // the hero's armour: polished silver, gold when transformed; his cape burns brighter
     if (abs(i.tint.a * 255. - 246.) < .5) {
@@ -603,9 +631,16 @@ const FLOWERS = array<vec3f, 8>(vec3f(.52, .08, .24), vec3f(.8, .36, .5), vec3f(
       if (k == 16u) { o.alb = mix(PAL[16], vec3f(.8, .12, .02), pw); }
       if (k == 14u) { o.alb = mix(PAL[14], vec3f(.04, .1, .5), pw); }
     }
+    // a shadow soldier: smoke swirling over the body, flashing pale when struck
+    if (abs(i.tint.a * 255. - 247.) < .5) {
+      let F1 = view.foe[u32(i.tint.r * 255. + .5) * 2u + 1u];
+      if (k == 19u) { let q = i.lp * 9.; let sm = .5 + .25 * sin(q.x + q.y * 1.3 - view.cam.w * 2.) + .25 * sin(q.z * 1.7 - q.y * .8 + view.cam.w * 1.3); o.alb = PAL[19] * (.5 + sm) + vec3f(.04, .01, .07) * ss(.75, .95, sm); o.rough = .95; o.metal = 0.; }
+      if (k == 20u) { o.metal = .6; o.rough = .5; }
+      if (F1.y > 5.) { o.alb = mix(o.alb, vec3f(.9, .85, 1.), .7); }
+    }
   } else if (mat == 22u) {
     // fire, cannon flash, eyes and lanterns: shine like GLOW
-    o.alb = FPAL[min(u32(i.uv.x * 255. + .5), 5u)]; o.rough = .6; glass = .3;
+    o.alb = FPAL[min(u32(i.uv.x * 255. + .5), 6u)]; o.rough = .6; glass = .3;
   } else if (mat == 20u) {
     // light: windows, eyes, magic (colour in uv); flagged for the lighting pass through the glass channel
     o.alb = i.uv * i.uv; o.rough = .6; glass = .3;

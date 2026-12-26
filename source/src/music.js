@@ -138,6 +138,11 @@
     else if (k === 'S') noise(1500, 5000, 'bandpass', 0.7, 0.06, 0.22);
     else if (k === 'W') { noise(2500, 200, 'lowpass', 1.4, 0.01, 0.8); tone('sine', 220, 55, 0.6, 0.01, 0.6); }
     else if (k === 'J') tone('square', 300, 600, 0.06, 0.01, 0.15);
+    // the shadows: Y one rises (a low hiss), H hit (a clank), Z one vanishes (a puff and a little chime), O the hero is struck
+    else if (k === 'Y') { noise(300, 900, 'bandpass', 0.6, 0.4, 0.6); tone('sawtooth', 70, 55, 0.08, 0.3, 0.6); }
+    else if (k === 'H') { noise(3000, 1200, 'bandpass', 0.9, 0.005, 0.15); tone('square', 520, 380, 0.08, 0.005, 0.12); }
+    else if (k === 'Z') { noise(1200, 300, 'lowpass', 1.1, 0.01, 0.6); [76, 81, 88].forEach((m, i) => tone('triangle', 440 * 2 ** ((m - 69) / 12), 440 * 2 ** ((m - 69) / 12), 0.09, 0.02 + i * 0.07, 0.25)); }
+    else if (k === 'O') { noise(800, 200, 'lowpass', 1.2, 0.005, 0.3); tone('square', 200, 90, 0.1, 0.005, 0.3); }
     else if (k === 'L') { noise(400, 80, 'lowpass', 1.2, 0.01, 0.4); tone('sine', 90, 40, 0.5, 0.01, 0.3); }
     else if (k === 'V') { const n = [57, 64, 69, 69]; n.forEach((m, i) => { const f = 440 * 2 ** ((m - 69) / 12); const o = new OscillatorNode(ctx, { type: 'square', frequency: f }), g = new GainNode(ctx, { gain: 0 }); const s = t + i * 0.22; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.12, s + 0.02); g.gain.setValueAtTime(0.12, s + (i === 3 ? 0.7 : 0.16)); g.gain.linearRampToValueAtTime(0, s + (i === 3 ? 0.9 : 0.2)); o.connect(g); g.connect(out); o.start(s); o.stop(s + 1); }); }
   };

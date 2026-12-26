@@ -8,7 +8,8 @@ arancio sotto un cielo blu acciaio e musica eroica a 8 bit, tutto originale.
 
 **Si gioca con l'eroe, Tancredi il Prode.** W A S D per camminare, Shift per correre, Spazio per saltare, clic per il
 colpo di spada, F per alzare la Spada del Tuono (si trasforma per 30 secondi), trascina il mouse per guardarti intorno, P
-per passare al volo libero e tornare all'eroe. Gli stessi comandi sono anche pulsanti sullo schermo; su tablet il pollice
+per passare al volo libero e tornare all'eroe. Z (o "Ombre" nel menu) fa arrivare i soldati d'ombra di Lord Vipero:
+due colpi di spada e svaniscono in una nuvola; l'eroe ha cinque cuori. Gli stessi comandi sono anche pulsanti sullo schermo; su tablet il pollice
 sinistro fa da joystick.
 
 In volo: W A S D per volare, Q / E giù e su, mouse per guardarsi intorno, M per la musica, Esc per il menu.
