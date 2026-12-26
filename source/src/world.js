@@ -80,6 +80,7 @@ function buildWorld() {
 
   // the castles of Tancredi's world (castles.js) in place of the crystal, lotus, pylons and crystal towers
   placeCastles(type, put, land.heightAt); placeJungle(type, put, land.heightAt);
+  typeof placeCorsa === 'function' && placeCorsa(type, put, land.heightAt);
   placeEvents(type, put); placeHero(type, put); placeFoes(type, put); placeTiger(type, put); // the dragon, the fleets and the hero (events.js)
 
   // water

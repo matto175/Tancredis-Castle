@@ -143,7 +143,7 @@ function albumUiInit({ root, data, store, say, sound }) {
         const cls = 'album-progress ' + n.id;
         news.getElementsByClassName(cls)[0]?.remove();
         const q = data.imprese.find((item) => item.id === n.id);
-        if (n.progresso < n.totale) notice(cls, `${q.titolo} · ${n.progresso}/${n.totale}`, 1400);
+        if (n.progresso < n.totale && (q.conta !== 'secondi' || n.progresso % 10 === 0)) notice(cls, `${q.titolo} · ${n.progresso}/${n.totale}`, 1400);
       } else if (n.tipo === 'impresa') {
         notice('album-toast', gem(n.gemma), 3000);
         say(n.frase);

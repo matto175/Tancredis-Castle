@@ -37,7 +37,7 @@
       "id": "drago", "evento": "drago", "conta": "volte", "totale": 1,
       "titolo": "Il drago del castello",
       "racconto": "Un drago rosso dal ventre d'oro vola sopra il castello e soffia scintille. Non è cattivo, ma Lord Vipero lo ha svegliato con un brutto scherzo. Seguilo finché torna a casa!",
-      "obiettivo": "Chiama il drago (tasto G) e guardalo fino alla fine del volo.",
+      "obiettivo": "Tasto G: guarda il volo del drago o salici in groppa.",
       "gemma": { "nome": "Gemma di Fuoco", "colore": "#ff4b3a" },
       "frase_vittoria": "Grande impresa! Il drago sorride e vola sereno oltre le nuvole!"
     },

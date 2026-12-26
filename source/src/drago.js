@@ -22,13 +22,13 @@ function drgMount() {
 function drgLand() {
   const f = heroFloor(DRG.x, DRG.z, DRG.y + 50);
   if (f < -1e8 || DRG.y - f > 25) { heroSay(f < -1e8 ? 'Sotto c\'è l\'acqua! Vola sopra la terraferma per scendere' : 'Scendi più in basso per smontare (tasto S)'); return; }
-  const long = DRG.t > 30; DRG.on = 0; heroPlace(DRG.x, DRG.z, DRG.yaw); HERO.camD = 4.4; evSound('J');
+  DRG.on = 0; heroPlace(DRG.x, DRG.z, DRG.yaw); HERO.camD = 4.4; evSound('J');
   heroSay('Grazie, drago! A presto');
-  if (long && typeof albumUiEvent === 'function') albumUiEvent('drago');
 }
 // one frame: mf (W/S) climbs or dives, mr (A/D) steers, run races; returns the camera like heroStep()
 function drgStep(dt, t, dyw, dpt, mf, mr, run) {
   const D = DRG; D.t += dt;
+  if (D.t >= 20 && D.t - dt < 20 && typeof albumUiEvent === 'function') albumUiEvent('drago'); // the album's quest: 20 s on his back
   D.sp += ((run ? 42 : 22) - D.sp) * (1 - exp(-dt * 1.5));
   D.yaw += mr * 0.75 * dt; D.bank += (-mr * 0.55 - D.bank) * (1 - exp(-dt * 3));
   D.pitch += (clamp(mf, -1, 1) * 0.5 - D.pitch) * (1 - exp(-dt * 2));

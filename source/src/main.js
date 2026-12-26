@@ -587,6 +587,7 @@ function frame(now) {
     const mfk = clamp(kf - kb - JOY[1], -1, 1), mrk = clamp(kr - kl + JOY[0], -1, 1), rk = ks || hypot(JOY[0], JOY[1]) > 0.85;
     const c = DRG.on ? drgStep(dt, F[TIME], dyw, dpt, mfk, mrk, rk) : heroStep(dt, F[TIME], dyw, dpt, mfk, mrk, rk);
     if (typeof albumUiTick === 'function') albumUiTick(dt);
+    typeof corsaUiTick === 'function' && corsaUiTick(dt);
     foesStep(dt, F[TIME]); gatStep(dt, F[TIME]); gatHud(); panStep(dt, F[TIME]); piecesStep();
     F[CX] = x = c[0]; F[CY] = y = c[1]; F[CZ] = z = c[2]; F[YAW] = c[3]; F[PIT] = c[4]; F[VX] = F[VY] = F[VZ] = 0;
   } else {
@@ -611,6 +612,8 @@ function frame(now) {
 }
 
 // input and menu
+typeof corsaUiInit === 'function' && corsaUiInit({ say: heroSay, sound: evSound });
+addEventListener('keydown', (e) => { if (e.code === 'KeyK' && !e.repeat && !body.classList.contains('l')) typeof corsaUiStart === 'function' && corsaUiStart(); });
 try { albumUiInit({ root: document.body, data: IMPRESE, store: localStorage, say: heroSay, sound: evSound }); } catch {}
 addEventListener('keydown', (e) => { if (e.code === 'KeyB' && !e.repeat && !body.classList.contains('l') && typeof albumUiOpen === 'function' && typeof albumUiClose === 'function') $('album')?.hidden ? albumUiOpen() : albumUiClose(); });
 const key = (e, v) => {
