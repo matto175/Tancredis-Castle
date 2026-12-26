@@ -244,3 +244,47 @@ function meshShade() {
   return mb.build();
 }
 function placeFoes(type, put) { const t = type([meshShade()], K.SOLID, 1e9, 1e9, 1e9, 0, ALWAYS | NO_BAKE | NO_MIRROR); for (let i = 0; i < 12; i++) put(t, 0, -1e4, 0, 1, Q0, rgb(i / 255, 1, 1, 247 / 255)); }
+
+// Gattaglia (tiger.js), 2.5 m nose to rump, 1.08 m at the back, feet at 0, facing +z. Honey fur (21, striped by the
+// shader), cream belly, muzzle and paws (22). Roles: 0 body, 1/2 right/left front leg, 3/4 right/left back leg, 5 tail
+// (part = segment), 6 head. Part 15 on any role is her armour (bronze 7 and blue 14), shown only when she wears it.
+function meshTiger() {
+  const mb = new MB(1 << 13), FUR = 21, CREAM = 22, AR = 15;
+  evMat(mb, M.PAINT, FUR);
+  blob(mb, 0, 0.78, 0, 0.3, 0.29, 0.72, 14); blob(mb, 0, 0.8, 0.52, 0.31, 0.32, 0.36, 12); blob(mb, 0, 0.8, -0.58, 0.29, 0.3, 0.36, 12);
+  mb.tube([[0, 0.88, 0.72, 0.2], [0, 0.98, 0.95, 0.17]], 10, false);
+  evMat(mb, M.PAINT, CREAM); blob(mb, 0, 0.6, 0.05, 0.22, 0.14, 0.62, 12); blob(mb, 0, 0.74, 0.8, 0.18, 0.2, 0.16, 10);
+  // head
+  evMat(mb, M.PAINT, FUR, 6); blob(mb, 0, 1.05, 1.1, 0.22, 0.2, 0.22, 14);
+  for (const s of [1, -1]) mb.tube([[s * 0.13, 1.18, 1.03, 0.065], [s * 0.15, 1.3, 1.0, 0.012]], 6);
+  evMat(mb, M.PAINT, CREAM, 6); blob(mb, 0, 0.97, 1.28, 0.12, 0.09, 0.11, 10); for (const s of [1, -1]) blob(mb, s * 0.15, 0.98, 1.17, 0.09, 0.08, 0.08, 8);
+  evMat(mb, M.PAINT, 8, 6); blob(mb, 0, 1.015, 1.385, 0.04, 0.028, 0.025, 8);
+  evMat(mb, M.PAINT, 7, 6); for (const s of [1, -1]) blob(mb, s * 0.085, 1.1, 1.285, 0.032, 0.026, 0.02, 8);
+  evMat(mb, M.PAINT, 8, 6); for (const s of [1, -1]) blob(mb, s * 0.09, 1.1, 1.302, 0.012, 0.02, 0.008, 6);
+  // legs and paws
+  for (const s of [1, -1]) {
+    const x = s * 0.17, zf = 0.55, zb = -0.6;
+    evMat(mb, M.PAINT, FUR, s > 0 ? 1 : 2); mb.tube([[x, 0.78, zf, 0.12], [x, 0.4, zf + 0.02, 0.09], [x, 0.08, zf + 0.03, 0.075]], 9, false);
+    evMat(mb, M.PAINT, CREAM, s > 0 ? 1 : 2); blob(mb, x, 0.06, zf + 0.07, 0.09, 0.06, 0.12, 8);
+    evMat(mb, M.PAINT, FUR, s > 0 ? 3 : 4); mb.tube([[x, 0.86, zb, 0.15], [x, 0.52, zb - 0.1, 0.1], [x, 0.3, zb - 0.03, 0.07], [x, 0.08, zb, 0.07]], 9, false);
+    evMat(mb, M.PAINT, CREAM, s > 0 ? 3 : 4); blob(mb, x, 0.06, zb + 0.05, 0.085, 0.06, 0.11, 8);
+  }
+  // tail: six segments curling up at the end
+  let tp = [0, 0.9, -0.92];
+  const TD = [[-0.1, -0.13], [-0.15, -0.08], [-0.15, -0.05], [-0.1, -0.04], [-0.01, -0.06], [0.07, -0.04]];
+  for (let k = 0; k < 6; k++) { const q = [0, tp[1] + TD[k][0], tp[2] + TD[k][1]]; evMat(mb, M.PAINT, FUR, 5, k); mb.tube([[...tp, 0.07 - k * 0.006], [...q, 0.064 - k * 0.006]], 7); tp = q; }
+  evMat(mb, M.PAINT, 4, 5, 5); blob(mb, tp[0], tp[1], tp[2], 0.06, 0.06, 0.07, 6);
+  // armour: saddle with a bronze rim, chest plate, rump plate, leg guards, crested helmet
+  evMat(mb, M.PAINT, 14, 0, AR); blob(mb, 0, 1.06, 0.02, 0.33, 0.07, 0.36, 12);
+  evMat(mb, M.PAINT, 7, 0, AR); mb.lathe([[0.31, 1.03], [0.34, 1.07], [0.3, 1.1]], { seg: 16 }); blob(mb, 0, 1.13, 0.3, 0.12, 0.06, 0.05, 8);
+  blob(mb, 0, 0.84, 0.84, 0.26, 0.24, 0.1, 12); evMat(mb, M.PAINT, 14, 0, AR); blob(mb, 0, 0.86, 0.9, 0.12, 0.12, 0.04, 8);
+  evMat(mb, M.PAINT, 7, 0, AR); for (const s of [1, -1]) blob(mb, s * 0.27, 0.86, -0.55, 0.07, 0.24, 0.3, 10);
+  evMat(mb, M.PAINT, 14, 0, AR); blob(mb, 0, 1.03, -0.62, 0.28, 0.08, 0.3, 10);
+  for (const s of [1, -1]) { evMat(mb, M.PAINT, 7, s > 0 ? 1 : 2, AR); mb.tube([[s * 0.17, 0.52, 0.565, 0.11], [s * 0.17, 0.3, 0.575, 0.1]], 9); }
+  evMat(mb, M.PAINT, 7, 6, AR); blob(mb, 0, 1.15, 1.08, 0.2, 0.1, 0.2, 12); for (const s of [1, -1]) blob(mb, s * 0.17, 1.05, 1.12, 0.05, 0.1, 0.12, 8);
+  mb.box(-0.03, 1.02, 1.2, 0.03, 1.2, 1.34, 0.01);
+  evMat(mb, M.PAINT, 14, 6, AR); mb.tube([[0, 1.22, 0.92, 0.035], [0, 1.3, 1.02, 0.045], [0, 1.31, 1.15, 0.03]], 6);
+  nocol(mb); mb.mat = 0;
+  return mb.build();
+}
+function placeTiger(type, put) { put(type([meshTiger()], K.SOLID, 1e9, 1e9, 1e9, 0, ALWAYS | NO_BAKE | NO_MIRROR), 0, 0, 0, 1, Q0, rgb(1, 1, 1, 248 / 255)); }

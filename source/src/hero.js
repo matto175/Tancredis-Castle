@@ -9,7 +9,7 @@ const STEP = 0.95, GRAV = 24, POWER_T = 30, POWER_REST = 6, TRANSFORM_T = 1.6, S
 const HERO_START = [0, 0, 236, 0]; // on the south avenue, facing the castle (x, -, z, yaw)
 const HERO = {
   on: 1, x: HERO_START[0], y: 20, z: HERO_START[2], yaw: HERO_START[3], vx: 0, vz: 0, vy: 0, ground: 0, ph: 0, sp: 0,
-  swing: -1, swingQ: 0, jumpQ: 0, powerQ: 0, pT: -1e9, wave: -1, camYaw: 0, camPitch: -0.1, camD: 4.4, ready: 0,
+  swing: -1, swingQ: 0, jumpQ: 0, powerQ: 0, pT: -1e9, wave: -1, camYaw: 0, camPitch: -0.1, camD: 4.4, ready: 0, ride: 0,
 };
 const HU = new Float32Array(12);
 // the floor at (x, z) for someone standing at y: height, and whether it is water
@@ -36,17 +36,17 @@ function heroStep(dt, t, dyw, dpt, mf, mr, run) {
   // movement relative to the camera, eased; he turns to face where he goes
   let dx = sin(H.camYaw) * mf + cos(H.camYaw) * mr, dz = -cos(H.camYaw) * mf + sin(H.camYaw) * mr;
   const m = hypot(dx, dz); if (m > 1) { dx /= m; dz /= m; }
-  const top = (run ? 7.5 : 3.4) * (1 + 1.6 * pw) * (still ? 0 : 1), k = 1 - exp(-dt * (H.ground ? 10 : 2.5));
+  const top = (H.ride ? (run ? 14 : 6.5) : (run ? 7.5 : 3.4)) * (1 + 1.6 * pw) * (still ? 0 : 1), k = 1 - exp(-dt * (H.ground ? 10 : 2.5));
   H.vx += (dx * top - H.vx) * k; H.vz += (dz * top - H.vz) * k;
   const sp = hypot(H.vx, H.vz);
   if (sp > 0.3) { let a = atan2(H.vx, -H.vz) - H.yaw; a -= round(a / TAU) * TAU; H.yaw += a * (1 - exp(-dt * 12)); }
   if (m > 0.1 && !dyw) { let a = H.yaw - H.camYaw; a -= round(a / TAU) * TAU; H.camYaw += a * (1 - exp(-dt * 0.8)) * min(sp / 3, 1); }
   // jump, gravity
-  if (H.jumpQ) { H.jumpQ = 0; if (H.ground && !still) { H.vy = 7.2 + 9 * pw; H.ground = 0; evSound('J'); } }
+  if (H.jumpQ) { H.jumpQ = 0; if (H.ground && !still) { H.vy = (H.ride ? 9.5 : 7.2) + 9 * pw; H.ground = 0; evSound('J'); } }
   H.vy -= GRAV * dt;
   // walls: a step higher than STEP (or water) stops him, one axis at a time
   let nx = H.x + H.vx * dt, nz = H.z + H.vz * dt;
-  const ok = (x, z) => { const f = heroFloor(x, z, H.y); return f > -1e8 && f - H.y <= STEP; };
+  const ok = (x, z) => { const f = heroFloor(x, z, H.y); return f > -1e8 && f - H.y <= (H.ride ? 1.3 : STEP); };
   if (!ok(nx, nz)) { if (ok(nx, H.z)) { nz = H.z; H.vz = 0; } else if (ok(H.x, nz)) { nx = H.x; H.vx = 0; } else { nx = H.x; nz = H.z; H.vx = H.vz = 0; } }
   const r = hypot(nx, nz); if (r > 5000) { nx *= 5000 / r; nz *= 5000 / r; }
   H.x = nx; H.z = nz;
@@ -61,7 +61,7 @@ function heroStep(dt, t, dyw, dpt, mf, mr, run) {
   if (H.swing >= 0) { const was = H.swing; H.swing += dt / SWING_T; if (was < 0.45 && H.swing >= 0.45) { const wv = pw > 0.5; if (wv) { H.wave = 0; evSound('W'); } foesBlow(pw, wv); } if (H.swing >= 1) H.swing = -1; }
   if (H.wave >= 0) { H.wave += dt; if (H.wave > 0.8) H.wave = -1; }
   // camera behind and above his head; kept out of the ground
-  const s = 1 + 0.3 * pw, D = H.camD * s, cp = cos(H.camPitch), hx = H.x, hy = H.y + 1.6 * s, hz = H.z;
+  const s = 1 + 0.3 * pw, D = H.camD * s, cp = cos(H.camPitch), hx = H.x, hy = H.y + 1.6 * s + (H.ride ? 0.5 : 0), hz = H.z;
   let cx = hx - sin(H.camYaw) * cp * D, cy = hy - sin(H.camPitch) * D + 0.4, cz = hz + cos(H.camYaw) * cp * D;
   surfaceAt(cx, cz, cy); if (cy < COL[0] - CLEAR + 0.4) cy = COL[0] - CLEAR + 0.4;
   const lx = hx - cx, ly = hy + 0.2 - cy, lz = hz - cz;
