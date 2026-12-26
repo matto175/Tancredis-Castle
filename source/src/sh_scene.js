@@ -239,6 +239,13 @@ fn heroAt(lp: vec3f, ln: vec3f, role: u32, part: u32) -> EvP {
   }
   if (role == 7u) { let w = H3.w; let k = select(0., 1., w >= 0. && w < .7); let g = 1. + w * 14.; p = vec3f(p.x * g, p.y * (1. - w), p.z * g) * k; }
   if (role == 8u) { let k = select(0., 1., tr > .25 && tr < 1.) * step(.25, fract(T * 13.)); let b = vec3f(.31, 3.05, .05); p = b + (p - b) * k; }
+  if (role == 9u) {
+    // the blade's trail through a cut: a pale gold ribbon swept by the shoulder, the tail thinning out behind the blade
+    let w = H2.z; let pr = ss(.3, .5, w); let u = lp.x; let tl = sat((u - pr + .55) / .55);
+    let k = select(0., 1., w > .3 && w < .66 && u <= pr && u >= pr - .55) * (1. - ss(.52, .66, w));
+    let sh = vec3f(.25, 1.47, 0.); let d0 = normalize(vec3f(.07, -.55, 1.1)) * mix(1.3 - .55 * tl, 1.32, lp.y);
+    p = sh + rotX(d0, mix(-2.9, .1, u)) * k; n = vec3f(1., 0., 0.);
+  }
   // he grows when transformed, bobs as he walks
   let s = (1. + .3 * pw) * (1. + .3 * view.drg[1].z); p *= s; p.y += select(abs(sin(H2.x)) * .05 * sp * (1. - air), .17 + abs(sin(view.cat[1].x * 2.)) * .04 * sp, rd > .5);
   let c = cos(H.w); let sn = sin(H.w); let rt = vec3f(c, 0., sn); let fw = vec3f(sn, 0., -c);
@@ -325,7 +332,9 @@ fn transform(v: VI) -> VO {
   let s = vec3f(it.p.w, it.p.w * it.sy, it.p.w);
   var vp = v.pos; var vn = v.nrm.xyz;
   if (mat == 18u) { let k = kidPose(vp, vn, v.ext, f32(it.tint >> 24u) / 255.); vp = k.p; vn = k.n; }
-  let lp = vp * s;
+  var lp = vp * s;
+  // torches (events.js meshTorch, tint alpha 250): the flames lick up and down on their own clocks
+  if (mat == 22u && (it.tint >> 24u) == 250u) { let fb = vec3f(0., 2.5 * s.y, 0.); let t = view.cam.w * view.misc.w; let ph = it.p.x * 3.1 + it.p.z * 1.7; let f = 1. + .22 * sin(t * 11. + ph + lp.y * 5.) + .12 * sin(t * 23. + ph * 2.); lp = fb + (lp - fb) * vec3f(1. + .08 * sin(t * 17. + ph), f, 1. + .08 * cos(t * 15. + ph)); }
   var q = it.q; var org = it.p.xyz;
   if (mat == 0u && v.ext.w > .99) {
     // podium crystals hover and turn on their own slow clocks (misc.w = 0 while baking shadows: middle height)

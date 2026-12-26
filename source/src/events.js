@@ -198,6 +198,8 @@ function meshHero() {
   evMat(mb, M.FIRE, 5, 8);
   const pts = []; let bx = 0.31, bz = 0.05; for (let k = 0; k <= 14; k++) { const y = 3.05 + k * k * 0.45; pts.push([bx, y, bz, 0.06 + k * 0.012]); bx += (h2(k, 3) - 0.5) * (1 + k * 0.4); bz += (h2(k, 7) - 0.5) * (1 + k * 0.4); }
   mb.tube(pts, 5);
+  // the blade's trail through a cut (role 9): a strip, x along the arc and y across it, laid out by the shader
+  evMat(mb, M.FIRE, 1, 9); for (let i = 0; i < 16; i++) mb.poly([[i / 16, 0, 0], [(i + 1) / 16, 0, 0], [(i + 1) / 16, 1, 0], [i / 16, 1, 0]], [0, 0, 1]);
   nocol(mb); mb.mat = 0;
   return mb.build();
 }
@@ -337,4 +339,20 @@ function placeJungle(type, put, gH) {
   put(type([meshTemple()], K.SOLID), TEMPLE[0], JY, TEMPLE[1], 1, Q0, rgb(0.72, 0.78, 0.64, 1));
   const fl = ALWAYS | NO_BAKE | NO_MIRROR;
   PIECES.forEach((p, i) => { const x = TEMPLE[0] + p[0], z = TEMPLE[1] + p[1], y = p[2] ? JY + p[2] : gH(x, z); put(type([meshPiece(i)], K.SOLID, 1e9, 1e9, 1e9, 0, fl), x, y, z, 1, Q0, rgb(i / 255, 1, 1, 249 / 255)); });
+}
+
+// a torch on a bronze post, 2.9 m: a dark iron pole, a bronze bowl and its flame (which flickers in the shader:
+// tint alpha 250). Along the south avenue and round Gattaglia's corner of it.
+function meshTorch() {
+  const mb = new MB(1 << 11);
+  evMat(mb, M.PAINT, 24); mb.tube([[0, 0, 0, 0.09], [0, 0.15, 0, 0.07], [0, 2.2, 0, 0.05]], 8);
+  evMat(mb, M.PAINT, 20); mb.lathe([[0.06, 2.2], [0.2, 2.38], [0.24, 2.5], [0.2, 2.52]], { seg: 14 }); ell(mb, 0, 1.1, 0, 0.08, 0.08, 0.08, 8);
+  evMat(mb, M.FIRE, 0); ell(mb, 0, 2.72, 0, 0.17, 0.32, 0.17, 10);
+  evMat(mb, M.FIRE, 2); ell(mb, 0, 2.66, 0, 0.1, 0.22, 0.1, 8); ell(mb, 0.07, 2.62, 0.03, 0.06, 0.13, 0.06, 6);
+  nocol(mb); mb.mat = 0;
+  return mb.build();
+}
+function placeTorches(type, put, gH) {
+  const t = type([meshTorch()], K.SOLID, 1e9, 1e9, 1e9, 0, ALWAYS | NO_BAKE | NO_MIRROR);
+  for (let z = 120; z <= 440; z += 32) for (const x of [-9, 9]) { if (z > 220 && z < 250) continue; put(t, x, gH(x, z), z, 1.3, Q0, rgb(1, 1, 1, 250 / 255)); }
 }
