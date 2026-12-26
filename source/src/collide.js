@@ -91,6 +91,7 @@ function surfaceAt(x, z, y0) {
     COL[0] = f + CLEAR; return;
   }
   // outside the city: land mesh, what is built on it, and the water over it
+  { const q = ponteY(x, z); if (q) { COL[0] = q + CLEAR; return; } } // the bridge to the other world (ponte.js)
   let h = landY(x, z), nat = 1;
   const sa = abs(angd(t, PI / 2));
   if (sa < 0.9 && r < 660) {

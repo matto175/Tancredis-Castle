@@ -316,8 +316,8 @@ function populate({ type, put, paint, MAP, balRun, gH, hard }) {
   for (const sd of [-1, 1]) for (let i = 0; i < 19; i++) balRun([sd * (SPOKE_W - 0.19), 10.64, 446 + i * 8], [sd * (SPOKE_W - 0.19), 10.64, 454 + i * 8]);
   // pier deck lies on the round head (a little lower, same reason)
   xm.ea = 255; xm.lathe([[16, -7, M.QUAY], [16, 9.96, M.TRIM], [15.9, 10.26, M.PAVE], [0, 10.26]], { seg: 32, cz: 608, ao: (r, y) => 0.6 + 0.4 * sstep(0, 4, y) }); xm.ea = 0;
-  cupola(xm, 0, 10.26, 608, 4.2, 0);
-  for (let i = 3; i < 21; i++) { const a = i / 24 * TAU - S90 + PI / 24, b = (i + 1) / 24 * TAU - S90 + PI / 24; balRun([15.4 * cos(a), 10.26, 608 + 15.4 * sin(a)], [15.4 * cos(b), 10.26, 608 + 15.4 * sin(b)]); }
+  buildPonte({ type, put, balRun }); // the bridge to the other world starts here (ponte.js)
+  for (let i = 3; i < 21; i++) { if (i > 9 && i < 13) continue; const a = i / 24 * TAU - S90 + PI / 24, b = (i + 1) / 24 * TAU - S90 + PI / 24; balRun([15.4 * cos(a), 10.26, 608 + 15.4 * sin(a)], [15.4 * cos(b), 10.26, 608 + 15.4 * sin(b)]); }
 
   // finger piers with moored craft, pavilions on the middle terrace
   xm.ea = 255;
