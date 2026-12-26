@@ -199,7 +199,7 @@ fn heroAt(lp: vec3f, ln: vec3f, role: u32, part: u32) -> EvP {
   if (role == 1u && part == 2u) { let c = vec3f(.32, .92, p.z); p = c + (p - c) * pw * (1. + .15 * sin(T * 30. + p.z * 9.)); }
   // the wrist turns the blade up along the arm as he raises it (and over the shoulder in the wind-up)
   if (role == 1u && part >= 1u) { let c = vec3f(.32, .92, .08); let wr = 1.5708 * up; p = c + rotX(p - c, wr); n = rotX(n, wr); }
-  let rd = view.tig2.w;
+  let rd = view.cat[1].w;
   if (role == 3u || role == 4u) {
     let s = select(-1., 1., role == 3u); let hip = vec3f(s * .115, .95, 0.);
     let ang = (s * sw * a + air * select(-.5, .35, role == 3u)) * (1. - rd) - .35 * rd; p = hip + rotX(p - hip, ang); n = rotX(n, ang);
@@ -230,15 +230,15 @@ fn heroAt(lp: vec3f, ln: vec3f, role: u32, part: u32) -> EvP {
   if (role == 7u) { let w = H3.w; let k = select(0., 1., w >= 0. && w < .7); let g = 1. + w * 14.; p = vec3f(p.x * g, p.y * (1. - w), p.z * g) * k; }
   if (role == 8u) { let k = select(0., 1., tr > .25 && tr < 1.) * step(.25, fract(T * 13.)); let b = vec3f(.31, 3.05, .05); p = b + (p - b) * k; }
   // he grows when transformed, bobs as he walks
-  let s = 1. + .3 * pw; p *= s; p.y += select(abs(sin(H2.x)) * .05 * sp * (1. - air), .17 + abs(sin(view.tig2.x * 2.)) * .04 * sp, rd > .5);
+  let s = 1. + .3 * pw; p *= s; p.y += select(abs(sin(H2.x)) * .05 * sp * (1. - air), .17 + abs(sin(view.cat[1].x * 2.)) * .04 * sp, rd > .5);
   let c = cos(H.w); let sn = sin(H.w); let rt = vec3f(c, 0., sn); let fw = vec3f(sn, 0., -c);
   return EvP(H.xyz + rt * p.x + vec3f(0., p.y, 0.) + fw * p.z, normalize(rt * n.x + vec3f(0., n.y, 0.) + fw * n.z));
 }
 // Gattaglia (tiger.js, events.js meshTiger): a trot (diagonal legs together), a gallop's stretch in the air, sitting on
 // her haunches when idle, the tail swishing, the head turning to look; her armour only when she wears it
-fn tigAt(lp: vec3f, ln: vec3f, role: u32, part: u32) -> EvP {
-  let G = view.tig; let G2 = view.tig2; let G3 = view.tig3;
-  if (G3.w < .5 || (part == 15u && G2.z < .5)) { return EvP(vec3f(0., -1e5, 0.), ln); }
+fn tigAt(lp: vec3f, ln: vec3f, role: u32, part: u32, id: u32) -> EvP {
+  let G = view.cat[id * 3u]; let G2 = view.cat[id * 3u + 1u]; let G3 = view.cat[id * 3u + 2u];
+  if (G3.w < .5 || (part == 15u && G2.z < .5 && id == 0u)) { return EvP(vec3f(0., -1e5, 0.), ln); }
   let T = view.cam.w; var p = lp; var n = ln; let sp = G2.y; let air = G3.y; let sit = G3.x * (1. - air);
   let a = min(sp * 2., 1.) * mix(.45, .8, sp) * (1. - air);
   if (role >= 1u && role <= 4u) {
@@ -260,9 +260,18 @@ fn tigAt(lp: vec3f, ln: vec3f, role: u32, part: u32) -> EvP {
   }
   // sitting: the whole body tips back onto the haunches; breathing; a little bob at the trot
   p.y -= .45 * sit;
+  if (id == 1u) { p.x *= .86; p.z *= 1.1; p.y *= .94; } // Graffiombra: leaner, longer, lower
   p.y += sin(T * 2.2) * .008 + abs(sin(G2.x)) * .05 * sp;
   let c = cos(G.w); let sn = sin(G.w); let rt = vec3f(c, 0., sn); let fw = vec3f(sn, 0., -c);
   return EvP(G.xyz + rt * p.x + vec3f(0., p.y, 0.) + fw * p.z, normalize(rt * n.x + vec3f(0., n.y, 0.) + fw * n.z));
+}
+// a piece of Gattaglia's armour (jungle.js, events.js meshPiece): turning and bobbing in its halo, gone once found
+fn pieceAt(lp: vec3f, ln: vec3f, id: u32, ip: vec3f) -> EvP {
+  let mask = u32(view.cat[2].w) >> 1u;
+  if (((mask >> id) & 1u) == 1u) { return EvP(vec3f(0., -1e5, 0.), ln); }
+  let T = view.cam.w; var p = lp; var n = ln;
+  let a = T * 1.3 + f32(id); p = rotY(p, a); n = rotY(n, a); p.y += .25 + .12 * sin(T * 2. + f32(id));
+  return EvP(ip + p, n);
 }
 // a shadow soldier (foes.js, events.js meshShade): walking on wisps, winding up and striking, rising out of the ground,
 // vanishing in a puff
@@ -321,7 +330,7 @@ fn transform(v: VI) -> VO {
   let evc = it.tint >> 24u;
   if ((mat == 21u || mat == 22u) && evc >= 240u && evc < 250u) {
     let rp = u32(v.ext.z * 255. + .5); var a: EvP;
-    if (evc == 240u) { a = dragonAt(lp, vn, rp / 16u); } else if (evc == 246u) { a = heroAt(lp, vn, rp / 16u, rp & 15u); } else if (evc == 247u) { a = foeAt(lp, vn, rp / 16u, rp & 15u, it.tint & 255u); } else if (evc == 248u) { a = tigAt(lp, vn, rp / 16u, rp & 15u); } else { a = shipAt(lp, vn, rp / 16u, rp & 15u, q, evc - 241u); }
+    if (evc == 240u) { a = dragonAt(lp, vn, rp / 16u); } else if (evc == 246u) { a = heroAt(lp, vn, rp / 16u, rp & 15u); } else if (evc == 247u) { a = foeAt(lp, vn, rp / 16u, rp & 15u, it.tint & 255u); } else if (evc == 248u) { a = tigAt(lp, vn, rp / 16u, rp & 15u, it.tint & 255u); } else if (evc == 249u) { a = pieceAt(lp, vn, it.tint & 255u, it.p.xyz); } else { a = shipAt(lp, vn, rp / 16u, rp & 15u, q, evc - 241u); }
     wp = a.p; n = a.n;
   }
   var o: VO;
@@ -514,9 +523,9 @@ fn terrain(p: vec3f, dx: vec3f, dy: vec3f, fw: f32, n: vec3f, tv: vec3f) -> Mt {
 // event palettes (events.js): 0 dragon red, 1 dragon gold, 2 wing, 3 horn, 4 timber, 5 sail, 6 king's blue, 7 gold,
 // 8 black hull, 9 dark red sail, 10 smoke, 11 spray; the hero: 12 skin, 13 hair, 14 tunic, 15 armour, 16 cape, 17 leather,
 // 18 trousers; shadows: 19 smoke, 20 dark bronze. Fire: 0 flame, 1 core, 2 eye, 3 cannon flash, 4 lantern, 5 lightning, 6 shadow eyes
-const PAL = array<vec3f, 23>(vec3f(.34, .05, .03), vec3f(.55, .38, .1), vec3f(.2, .05, .04), vec3f(.66, .6, .46), vec3f(.24, .14, .07), vec3f(.74, .72, .66), vec3f(.06, .14, .38), vec3f(.66, .47, .14), vec3f(.035, .035, .045), vec3f(.26, .035, .03), vec3f(.3, .3, .31), vec3f(.82, .87, .9),
+const PAL = array<vec3f, 25>(vec3f(.34, .05, .03), vec3f(.55, .38, .1), vec3f(.2, .05, .04), vec3f(.66, .6, .46), vec3f(.24, .14, .07), vec3f(.74, .72, .66), vec3f(.06, .14, .38), vec3f(.66, .47, .14), vec3f(.035, .035, .045), vec3f(.26, .035, .03), vec3f(.3, .3, .31), vec3f(.82, .87, .9),
   vec3f(.7, .46, .32), vec3f(.16, .09, .04), vec3f(.06, .13, .42), vec3f(.62, .64, .68), vec3f(.42, .03, .025), vec3f(.2, .11, .05), vec3f(.1, .09, .08),
-  vec3f(.018, .015, .028), vec3f(.2, .12, .06), vec3f(.6, .34, .1), vec3f(.8, .73, .6));
+  vec3f(.018, .015, .028), vec3f(.2, .12, .06), vec3f(.6, .34, .1), vec3f(.8, .73, .6), vec3f(.02, .02, .026), vec3f(.05, .045, .05));
 const FPAL = array<vec3f, 7>(vec3f(1., .38, .06), vec3f(1., .85, .45), vec3f(1., .8, .1), vec3f(1., .75, .35), vec3f(1., .62, .25), vec3f(.62, .85, 1.), vec3f(1., .12, .04));
 const KSKIN = array<vec3f, 4>(vec3f(.86, .6, .46), vec3f(.7, .44, .3), vec3f(.42, .23, .13), vec3f(.22, .11, .06));
 const KHAIR = array<vec3f, 5>(vec3f(.05, .035, .025), vec3f(.16, .08, .035), vec3f(.55, .38, .16), vec3f(.32, .11, .04), vec3f(.025, .02, .018));
@@ -655,7 +664,7 @@ const FLOWERS = array<vec3f, 8>(vec3f(.52, .08, .24), vec3f(.8, .36, .5), vec3f(
     o.alb = c * (.78 + .3 * h21(vec2f(row, cell))) * (1. - .45 * line(min(fy, 1. - fy) * .42, .02, fw)); o.rough = .32; o.nb = triN(p, dx, dy, w, 2.1, false) * .08;
   } else if (mat == 21u) {
     // painted: dragon scales, ship timbers and sails, smoke, spray (palette entry in uv.x)
-    let k = min(u32(i.uv.x * 255. + .5), 22u); let A = tri(tNoiseA, p, dx, dy, w, 1.4);
+    let k = min(u32(i.uv.x * 255. + .5), 24u); let A = tri(tNoiseA, p, dx, dy, w, 1.4);
     o.alb = PAL[k] * (.82 + .36 * A.r); o.rough = select(.75, .38, k <= 1u || k == 11u);
     // the hero's armour: polished silver, gold when transformed; his cape burns brighter
     if (abs(i.tint.a * 255. - 246.) < .5) {
@@ -666,6 +675,7 @@ const FLOWERS = array<vec3f, 8>(vec3f(.52, .08, .24), vec3f(.8, .36, .5), vec3f(
     }
     // Gattaglia: dark brown stripes over the honey fur; her armour polished bronze
     if (abs(i.tint.a * 255. - 248.) < .5) {
+      if (k == 23u || k == 24u) { o.rough = .5; o.alb = PAL[k] + vec3f(.008, .008, .014) * A.r; if (view.cat[4].z > .5) { o.alb = vec3f(.8, .75, .9); } }
       if (k == 21u) { let q = i.lp; let b = sin(q.z * 17. + sin(q.y * 8. + q.x * 3.) * 1.3 + abs(q.x) * 4.); o.alb = mix(o.alb, vec3f(.07, .035, .015), ss(.72, .86, b) * ss(.45, .62, q.y + abs(q.x) * .6 - select(0., .5, q.z > .9))); o.rough = .8; }
       if (k == 7u) { o.metal = 1.; o.rough = .35; o.alb = vec3f(.72, .45, .17); }
       if (k == 14u) { o.rough = .45; o.metal = .3; }

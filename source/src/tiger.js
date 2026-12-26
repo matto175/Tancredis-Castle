@@ -5,7 +5,7 @@
 // State in GAT; gatStep() each frame after heroStep(), gatU() fills View.tig* (read by tigAt() in sh_scene.js).
 const GAT_HOME = [5, 224, PI], GAT_PIECES = 4;
 const GAT = { x: GAT_HOME[0], y: 0, z: GAT_HOME[1], yaw: GAT_HOME[2], vy: 0, ground: 1, ph: 0, sp: 0, met: 0, ready: 0, arm: 0, sit: 0, look: 0, play: 0, playT: 4, spin: 0, idle: 0 };
-const GU = new Float32Array(12);
+const GU = new Float32Array(24);
 let gatGot = 0; try { gatGot = +(localStorage.tcPezzi || 0); } catch {}
 const gatHave = () => { let n = 0; for (let i = 0; i < GAT_PIECES; i++) if (gatGot >> i & 1) n++; return n; };
 function gatPiece(i) { if (gatGot >> i & 1) return; gatGot |= 1 << i; try { localStorage.tcPezzi = gatGot; } catch {} const n = gatHave(); evSound('Z'); heroSay(n < GAT_PIECES ? `Un pezzo dell'armatura di Gattaglia! (${n} di ${GAT_PIECES})` : "L'armatura di Gattaglia è completa! Premi X per fargliela indossare"); gatHud(); }
@@ -63,8 +63,8 @@ function gatStep(dt, t) {
 function gatU(t) {
   const G = GAT;
   GU[0] = G.x; GU[1] = G.y; GU[2] = G.z; GU[3] = G.yaw; GU[4] = G.ph; GU[5] = G.sp; GU[6] = G.arm ? 1 : 0; GU[7] = HERO.ride && HERO.on ? 1 : 0;
-  GU[8] = G.sit; GU[9] = G.ground ? 0 : 1; GU[10] = G.look; GU[11] = 1;
-  return GU;
+  GU[8] = G.sit; GU[9] = G.ground ? 0 : 1; GU[10] = G.look; GU[11] = 1 + 2 * gatGot; // shown, and which pieces are found
+  panU(t, GU); return GU;
 }
 // the buttons: ride (shown near her or on her), armour (once she is met)
 function gatHud() {

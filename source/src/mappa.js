@@ -101,6 +101,7 @@ const toggleMappa = (() => {
       if (r) label(name, x < 0 ? -275 : 275, z * k - 24, x < 0 ? 'left' : 'right');
       else label(name, 27, -16, 'left');
     }
+    { const k = radius(hypot(JUNGLE[0], JUNGLE[1])) / hypot(JUNGLE[0], JUNGLE[1]); disc(JUNGLE[0] * k, JUNGLE[1] * k, JUNGLE[2] * k, '#1f5a2c'); disc(TEMPLE[0] * k, TEMPLE[1] * k, 4, gold); label('Giungla di Smeraldo', JUNGLE[0] * k, JUNGLE[1] * k + JUNGLE[2] * k + 14); } // jungle.js
     label('Molo sud', 18, (bridgeStart + bridgeEnd) * scale / 2, 'left');
     label('▲', 0, -258);
     label('N', 0, -234);

@@ -11,7 +11,7 @@ const AZURE = [0.24, 0.27, 0.32], VIOLET = [0.2, 0.3, 0.52], WARM = [1, 0.74, 0.
 const col = (mb, c) => { mb.ea = round(c[0] * 254); mb.eb = round(c[1] * 254); mb.ec = round(c[2] * 254); };
 const nocol = (mb) => { mb.ea = mb.eb = mb.ec = 0; };
 // ellipsoid at (cx, cy, cz) with radii rx, ry, rz (direct vertices, so it works under a frame `fr`)
-function blob(mb, cx, cy, cz, rx, ry, rz, seg = 20) {
+function ell(mb, cx, cy, cz, rx, ry, rz, seg = 20) {
   const nr = seg / 2, id = [];
   for (let j = 0; j <= nr; j++) { const b = -PI / 2 + j / nr * PI; for (let i = 0; i <= seg; i++) {
     const a = i / seg * TAU, ex = cos(b) * cos(a), ey = sin(b), ez = cos(b) * sin(a);
@@ -111,26 +111,26 @@ function meshIvoryRock() {
   const bone = new MB(1 << 16), dark = new MB(1 << 14), mag = new MB(1 << 15);
   bone.mat = M.ROCK; dark.mat = M.ROCK;
   // cranium, angry brow ridges, sharp cheekbones, upper and lower jaw with their teeth
-  blob(bone, 0, 70, 0, 40, 46, 42, 32);
+  ell(bone, 0, 70, 0, 40, 46, 42, 32);
   for (const z of [-1, 1]) {
     bone.tube([[42, 66, z * 3, 5.5], [41, 71, z * 14, 6.5], [37, 77, z * 26, 5.5], [28, 79, z * 36, 3]], 10);
     bone.tube([[40, 49, z * 15, 5], [33, 50, z * 29, 5.5], [18, 54, z * 39, 4]], 10);
   }
-  blob(bone, 25, 43, 0, 19, 11, 27, 20);
-  blob(bone, 14, 19, 0, 25, 13, 24, 20);
+  ell(bone, 25, 43, 0, 19, 11, 27, 20);
+  ell(bone, 14, 19, 0, 25, 13, 24, 20);
   bone.box(-32, -2, -44, 32, 12, 44, 3); // the shelf's carved footing
   for (let i = -4; i <= 4; i++) { const z = i * 4.3, x = 41.5 - i * i * 0.35; bone.box(x - 2.4, 31, z - 1.7, x + 2.4, 39, z + 1.7, 0.6); bone.box(x - 4.4, 23, z - 1.7, x + 0.4, 30.4, z + 1.7, 0.6); }
   // dark: deep eye sockets, the nose, the mouth behind the teeth
-  for (const z of [-1, 1]) { blob(dark, 37.5, 62, z * 15, 6.5, 9.5, 10, 16); blob(dark, 39, 66.5, z * 10.5, 4.5, 5, 6, 12); }
-  for (const z of [-1, 1]) blob(dark, 43, 49.5, z * 2.6, 3, 5.5, 2.6, 12);
+  for (const z of [-1, 1]) { ell(dark, 37.5, 62, z * 15, 6.5, 9.5, 10, 16); ell(dark, 39, 66.5, z * 10.5, 4.5, 5, 6, 12); }
+  for (const z of [-1, 1]) ell(dark, 43, 49.5, z * 2.6, 3, 5.5, 2.6, 12);
   dark.box(33, 22, -17, 40, 39, 17, 0.5);
   // horns: out to the sides, then up and forwards like a bull's (own mesh, darker ivory)
   const horn = new MB(1 << 13); horn.mat = M.ROCK;
   for (const z of [-1, 1]) { const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push([2 + 30 * t * t * t, 86 + 62 * pow(t, 2.2), z * (34 + 50 * sin(t * 1.35)), 10.5 * pow(1 - t, 0.8) + 0.4]); } horn.tube(pts, 12); }
   // magic: glowing pupils, an orb over the crown, two slender violet-roofed towers behind
   mag.mat = M.GLOW; col(mag, CYAN);
-  for (const s of [-1, 1]) blob(mag, 42.5, 62, s * 15, 2.2, 2.8, 2.8, 12);
-  blob(mag, 0, 132, 0, 5, 5, 5, 16);
+  for (const s of [-1, 1]) ell(mag, 42.5, 62, s * 15, 2.2, 2.8, 2.8, 12);
+  ell(mag, 0, 132, 0, 5, 5, 5, 16);
   col(mag, VIOLET); mag.box(39.5, 24, -6, 40.4, 37, 6, 0.3); // light from inside the mouth
   for (const s of [-1, 1]) tower(mag, -42, s * 34, 0, 4.2, 96, 26, VIOLET, CYAN, { seg: 16 });
   tower(mag, -60, 0, 0, 3.4, 70, 20, VIOLET, CYAN, { seg: 16 });
@@ -168,13 +168,13 @@ function meshSerpentFortress() {
     const c = cos(a), s = sin(a), F = (u, h, w) => [x + (c * u - s * w) * k, y + h * k, z + (s * u + c * w) * k];
     sn.mat = M.ROCK; nocol(sn);
     sn.fr = [x, y, z, c, -s, k]; // frame: local u along +x of the head
-    blob(sn, 0, 0.5, 0, 2.6, 2, 4.8, 14); // hood
-    blob(sn, 2.6, 0.4, 0, 3.6, 1.6, 2.2, 14); // skull
-    blob(sn, 3.2, -1.4, 0, 3, 0.8, 1.9, 12); // open jaw
+    ell(sn, 0, 0.5, 0, 2.6, 2, 4.8, 14); // hood
+    ell(sn, 2.6, 0.4, 0, 3.6, 1.6, 2.2, 14); // skull
+    ell(sn, 3.2, -1.4, 0, 3, 0.8, 1.9, 12); // open jaw
     sn.fr = null;
     lt.fr = [x, y, z, c, -s, k]; lt.mat = M.TRIM; nocol(lt);
     for (const w of [-0.9, 0.9]) lt.tube([[5.2, -0.1, w, 0.35], [5.4, -1.2, w, 0.25], [5.5, -1.9, w, 0.05]], 6);
-    lt.mat = M.GLOW; col(lt, EMBER); for (const w of [-1.1, 1.1]) blob(lt, 4.2, 1.2, w, 0.55, 0.45, 0.45, 10);
+    lt.mat = M.GLOW; col(lt, EMBER); for (const w of [-1.1, 1.1]) ell(lt, 4.2, 1.2, w, 0.55, 0.45, 0.45, 10);
     lt.fr = null; nocol(lt);
   }
   // green bands of light round the keep, windows

@@ -7,18 +7,18 @@ function populate({ type, put, paint, MAP, balRun, gH, hard }) {
   const rngA = RNG(20261), rngB = RNG(90210); let rng = rngA; const rr = (a, b) => a + (b - a) * rng();
   // plant types
   // leaf tints are square roots (the shader squares them); alpha seeds the flower colour
-  const TINT = { olive: [0.55, 0.59, 0.47], plane: [0.38, 0.49, 0.28], pine: [0.32, 0.42, 0.27], bloom: [0.4, 0.49, 0.3], cypress: [0.26, 0.34, 0.22], shrub: [0.36, 0.47, 0.28] };
+  const TINT = { olive: [0.55, 0.59, 0.47], plane: [0.38, 0.49, 0.28], pine: [0.32, 0.42, 0.27], bloom: [0.4, 0.49, 0.3], cypress: [0.26, 0.34, 0.22], giant: [0.24, 0.44, 0.2], shrub: [0.36, 0.47, 0.28] };
   // no two crowns the same green
   const tintOf = (k, seed) => { const c = TINT[k], v = 0.78 + 0.34 * rng(), w = rng(); return rgb(c[0] * v * (0.92 + 0.22 * w), c[1] * v * (0.94 + 0.1 * rng()), c[2] * v * (1.12 - 0.25 * w), (seed & 255) / 255); };
   // trees: two variants per kind, four LODs. CROWN: each variant's crown reach at scale 1, the planting spacing. Fixed,
   // not measured: re-measuring would move every tree; a new kind needs its own entry.
-  const CROWN = { olive: [5.091632558262888, 6.610734612997041], plane: [6.196414964566972, 7.050782126253885], pine: [6.66909194238408, 6.577589764967548], bloom: [4.719842778853082, 5.045086544746204], cypress: [1.3475943214130373, 1.3544764400252955] };
+  const CROWN = { olive: [5.091632558262888, 6.610734612997041], plane: [6.196414964566972, 7.050782126253885], pine: [6.66909194238408, 6.577589764967548], bloom: [4.719842778853082, 5.045086544746204], cypress: [1.3475943214130373, 1.3544764400252955], giant: [13, 13] };
   const trees = {}, crowns = {};
   // Low: one level coarser, a fifth level from 250 m, forest thinning to a fifth beyond 750 m. Medium: the fifth level
   // replaces the fourth beyond 330 m. Distances in LODK units.
   const low = LV > 1, TL = QL([0, 1, 2, 3], [0, 1, 2, 4], [1, 2, 3, 4]);
   const treeType = (k, v, gen, ...d) => { const t = type(TL.map(gen), K.LEAF, ...d); crowns[t] = CROWN[k][v]; return t; };
-  for (const k of ['olive', 'plane', 'pine', 'bloom']) trees[k] = [0, 1].map((v) => treeType(k, v, (l) => meshTree(k.length * 97 + v * 31 + 5, SPECIES[k], l), ...QL([85, 215, 3400, 0, 0, 330], [110, 280, 3400, 0, 0, 430], [90, 220, 3400, 1500, 0, 500])));
+  for (const k of ['olive', 'plane', 'pine', 'bloom', 'giant']) trees[k] = [0, 1].map((v) => treeType(k, v, (l) => meshTree(k.length * 97 + v * 31 + 5, SPECIES[k], l), ...QL([85, 215, 3400, 0, 0, 330], [110, 280, 3400, 0, 0, 430], [90, 220, 3400, 1500, 0, 500])));
   trees.cypress = [0, 1].map((v) => treeType('cypress', v, (l) => meshCypress(41 + v, l), ...QL([90, 225, 3400, 0, 0, 340], [117, 292, 3400, 0, 0, 442], [95, 230, 3400, 1500, 0, 520])));
   // crowns may overlap by `lap` of their radii at most, so leaves don't cross leaves (a third cheaper to draw); rows
   // planted first (spoke cypresses) have right of way
@@ -168,7 +168,7 @@ function populate({ type, put, paint, MAP, balRun, gH, hard }) {
   const onMap = (x, z, ch) => (abs(x) < 1023 && abs(z) < 1023 ? MAP[(floor(z + 1024) * 2048 + floor(x + 1024)) * 4 + ch] : 0);
   for (let i = 0, n = 0; i < 900 && n < 46; i++) {
     const t = rng() * TAU, r = rr(455, 800), x = r * cos(t), z = r * sin(t);
-    if (coastR(t) - r < 45 || spokeLat(x, z) < 20 || !free(x, z, 22) || abs(angd(t, PI / 2)) < 0.85 || riverDist(x, z) < 45) continue;
+    if (coastR(t) - r < 45 || spokeLat(x, z) < 20 || hypot(x - JUNGLE[0], z - JUNGLE[1]) < JUNGLE[2] + 30 || !free(x, z, 22) || abs(angd(t, PI / 2)) < 0.85 || riverDist(x, z) < 45) continue;
     const h = gH(x, z); if (abs(gH(x + 6, z) - h) + abs(gH(x, z + 6) - h) > 1.3 || h < 6) continue;
     villa(x, h - 0.1, z, rng() * TAU); n++; paint(x, z, 15, 3, 0, 6);
     for (let k = 0; k < 9; k++) { const b = rng() * TAU, q = rr(10, 20), X = x + q * cos(b), Z = z + q * sin(b); tree(k < 3 ? 'cypress' : pick(X, Z), X, gH(X, Z), Z); }
@@ -176,9 +176,23 @@ function populate({ type, put, paint, MAP, balRun, gH, hard }) {
   }
   for (let gx = -1000; gx < 1000; gx += 8) for (let gz = -1000; gz < 1000; gz += 8) {
     const x0 = gx + 4, z0 = gz + 4, r = hypot(x0, z0), t = atan2(z0, x0); if (r < RB.out(t) + 14 || coastR(t) - r < 12 || r > 1050) continue;
-    if (spokeLat(x0, z0) < 9 || !free(x0, z0, 6) || riverDist(x0, z0) < 19) continue;
+    if (spokeLat(x0, z0) < 9 || !free(x0, z0, 6) || riverDist(x0, z0) < 19 || inJungle(x0, z0)) continue;
     if (inWood(x0, z0)) { const x = gx + rr(0, 8), z = gz + rr(0, 8); tree(pick(x, z), x, gH(x, z), z, 1.1, undefined, 0.6); } // woods: a closed canopy, crowns may meet
     else if (rng() < 0.05 && onMap(x0, z0, 3) < 80) { const x = gx + rr(0, 8), z = gz + rr(0, 8); tree(rng() < 0.5 ? 'cypress' : 'olive', x, gH(x, z), z); } // a lone tree, not in a tilled field
+  }
+  // the Emerald Jungle (jungle.js): giant trees hung with lianas, a floor of ferns; the temple's clearing stays open
+  for (let gx = JUNGLE[0] - JUNGLE[2]; gx < JUNGLE[0] + JUNGLE[2]; gx += 15) for (let gz = JUNGLE[1] - JUNGLE[2]; gz < JUNGLE[1] + JUNGLE[2]; gz += 15) {
+    const x = gx + rr(0, 15), z = gz + rr(0, 15), d = hypot(x - JUNGLE[0], z - JUNGLE[1]), tm = max(abs(x - TEMPLE[0]), abs(z - TEMPLE[1]));
+    if (d > JUNGLE[2] - 8 || tm < 34 || spokeLat(x, z) < 8 || coastR(atan2(z, x)) - hypot(x, z) < 14) continue;
+    const h = gH(x, z), s = rr(1, 1.45); if (h < 3) continue;
+    if (!tree('giant', x, h, z, s, undefined, 0.8)) continue;
+    JTR.push(x, z, 1.25 * s, h + 14);
+    for (let k = 0; k < 3; k++) { const a = rng() * TAU, q = rr(3, 7) * s; vine(x + cos(a) * q, h + rr(8, 12) * s, z + sin(a) * q, a + PI / 2); }
+  }
+  for (let gx = JUNGLE[0] - JUNGLE[2]; gx < JUNGLE[0] + JUNGLE[2]; gx += 4.5) for (let gz = JUNGLE[1] - JUNGLE[2]; gz < JUNGLE[1] + JUNGLE[2]; gz += 4.5) {
+    const x = gx + rr(0, 4.5), z = gz + rr(0, 4.5), d = hypot(x - JUNGLE[0], z - JUNGLE[1]), tm = max(abs(x - TEMPLE[0]), abs(z - TEMPLE[1]));
+    if (rng() > 0.55 || d > JUNGLE[2] || (tm < 18 && !(x - TEMPLE[0] < -16)) || spokeLat(x, z) < 5 || coastR(atan2(z, x)) - hypot(x, z) < 10) continue;
+    shrub(3, x, gH(x, z), z, rr(1.4, 2.2));
   }
   // Medium: coarse level from 150 m; Low: only a coarse one
   const rocks = [1, 2, 3].map((s) => type(QL([meshRock(s)], [meshRock(s), meshRock(s, 4)], [meshRock(s, 3)]), K.SOLID, LV === 1 ? 150 : 1e9, 1e9, 1500));

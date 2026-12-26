@@ -85,6 +85,6 @@ function foesU(t) {
 // hearts and the count on screen (template.html #hp)
 function foesHud() {
   const e = $('hp'); if (!e) return;
-  e.className = FOES.on || FOES.beaten ? 'on' : '';
+  e.className = FOES.on || FOES.beaten || PAN.st ? 'on' : '';
   e.innerHTML = '<b>' + '❤'.repeat(max(FOES.hearts, 0)) + '<i>' + '❤'.repeat(5 - max(FOES.hearts, 0)) + '</i></b> Ombre sconfitte: ' + FOES.beaten;
 }

@@ -18,18 +18,18 @@ function meshDragon() {
   // body and neck
   evMat(mb, M.PAINT, 0);
   mb.tube([[0, 0, -8, 2.2], [0, 0.3, -3, 3.2], [0, 0.6, 2, 3.4], [0, 0.8, 6, 2.8], [0, 1.6, 9, 1.9], [0, 3, 12, 1.4], [0, 4, 15, 1.3], [0, 4.3, 17, 1.5]], 14);
-  evMat(mb, M.PAINT, 1); blob(mb, 0, -1.2, 0.5, 2.3, 1.9, 6.5, 16);
+  evMat(mb, M.PAINT, 1); ell(mb, 0, -1.2, 0.5, 2.3, 1.9, 6.5, 16);
   // head: skull, snout, jaw, brows; horns; burning eyes
   evMat(mb, M.PAINT, 0);
-  blob(mb, 0, 4.5, 18.6, 1.8, 1.5, 2.6, 16); blob(mb, 0, 4, 21.2, 1.15, 0.9, 1.9, 14);
+  ell(mb, 0, 4.5, 18.6, 1.8, 1.5, 2.6, 16); ell(mb, 0, 4, 21.2, 1.15, 0.9, 1.9, 14);
   for (const s of [-1, 1]) mb.tube([[s * 0.5, 5.6, 18, 0.35], [s * 1.1, 5.7, 19.8, 0.3], [s * 0.6, 5.2, 21.5, 0.15]], 6);
-  evMat(mb, M.PAINT, 1); blob(mb, 0, 3.2, 20.5, 1, 0.5, 1.9, 12);
+  evMat(mb, M.PAINT, 1); ell(mb, 0, 3.2, 20.5, 1, 0.5, 1.9, 12);
   evMat(mb, M.PAINT, 3);
   for (const s of [-1, 1]) {
     mb.tube([[s * 0.8, 5.4, 17.6, 0.38], [s * 1.4, 6.5, 16.2, 0.24], [s * 1.6, 7.1, 14.6, 0.06]], 8);
     for (let k = 0; k < 4; k++) mb.tube([[s * 0.45, 3.3, 20.4 + k * 0.6, 0.12], [s * 0.45, 2.75, 20.5 + k * 0.6, 0.02]], 4); // fangs
   }
-  evMat(mb, M.FIRE, 2); for (const s of [-1, 1]) blob(mb, s * 1.05, 4.9, 19.7, 0.34, 0.28, 0.36, 8);
+  evMat(mb, M.FIRE, 2); for (const s of [-1, 1]) ell(mb, s * 1.05, 4.9, 19.7, 0.34, 0.28, 0.36, 8);
   // spikes along the back (the tail's move with the tail)
   evMat(mb, M.PAINT, 3);
   for (let z = 14; z >= -28; z -= 3) {
@@ -98,16 +98,16 @@ function meshShip(king) {
   // stern castle with a lantern, forecastle, rails
   evMat(mb, M.PAINT, band); mb.box(-3.6, DECK, -17, 3.6, 7.6, -9.5, 0.15); mb.box(-2.6, 4, 11, 2.6, 5.6, 15.5, 0.15);
   evMat(mb, M.PAINT, timber); mb.box(-3.9, 7.6, -17.3, 3.9, 8.1, -9.2, 0.1);
-  evMat(mb, M.FIRE, 4); blob(mb, 0, 9, -17.6, 0.45, 0.6, 0.45, 8); blob(mb, -2.9, 6, -17.4, 0.3, 0.4, 0.3, 6); blob(mb, 2.9, 6, -17.4, 0.3, 0.4, 0.3, 6);
+  evMat(mb, M.FIRE, 4); ell(mb, 0, 9, -17.6, 0.45, 0.6, 0.45, 8); ell(mb, -2.9, 6, -17.4, 0.3, 0.4, 0.3, 6); ell(mb, 2.9, 6, -17.4, 0.3, 0.4, 0.3, 6);
   // gun ports, barrels, and per gun its flash, smoke and splash (moved by the shader)
   for (const s of [-1, 1]) for (let g = 0; g < 5; g++) {
     const zg = -9 + g * 4.5, hw = hull(zg), part = g + (s > 0 ? 8 : 0);
     evMat(mb, M.PAINT, 8); mb.box(s > 0 ? hw - 0.3 : -hw - 0.15, 1.5, zg - 0.6, s > 0 ? hw + 0.15 : -hw + 0.3, 2.5, zg + 0.6, 0.05);
     mb.tube([[s * (hw - 0.2), 2, zg, 0.28], [s * (hw + 0.9), 2, zg, 0.22]], 6);
-    evMat(mb, M.FIRE, 3, 5, part); blob(mb, s * (hw + 1.6), 2, zg, 2.6, 1.5, 1.5, 10);
+    evMat(mb, M.FIRE, 3, 5, part); ell(mb, s * (hw + 1.6), 2, zg, 2.6, 1.5, 1.5, 10);
     // smoke: a clump of puffs round the point the shader grows it from
     evMat(mb, M.PAINT, 10, 6, part);
-    for (const [dx, dy, dz, r] of [[0, 0, 0, 2], [1.4, 0.9, 1.2, 1.5], [0.6, 1.4, -1.3, 1.4], [-0.8, -0.5, 0.9, 1.2]]) blob(mb, s * (hw + 3.5 + dx), 2.4 + dy, zg + dz, r, r * 0.85, r, 8);
+    for (const [dx, dy, dz, r] of [[0, 0, 0, 2], [1.4, 0.9, 1.2, 1.5], [0.6, 1.4, -1.3, 1.4], [-0.8, -0.5, 0.9, 1.2]]) ell(mb, s * (hw + 3.5 + dx), 2.4 + dy, zg + dz, r, r * 0.85, r, 8);
     evMat(mb, M.PAINT, 11, 7, part); mb.lathe([[2.4, -0.5], [2, 0.6], [1.1, 4.5], [0.35, 9], [0, 10]], { seg: 10, cx: s * (140 + 12 * g), cz: zg * 2.5 });
   }
   // masts, yards and sails (bellied forward), flags
@@ -158,27 +158,27 @@ function meshHero() {
   }
   // tunic (with its skirt), belt, chest armour, shoulder guards, collar
   evMat(mb, M.PAINT, 14);
-  blob(mb, 0, 1.22, 0, 0.19, 0.3, 0.125, 14);
+  ell(mb, 0, 1.22, 0, 0.19, 0.3, 0.125, 14);
   mb.lathe([[0, 0.68], [0.235, 0.68], [0.2, 0.86], [0.17, 1.0]], { seg: 14 });
   evMat(mb, M.PAINT, 17); mb.lathe([[0, 0.93], [0.185, 0.93], [0.18, 1.0]], { seg: 14 }); evMat(mb, M.PAINT, 7); mb.box(-0.045, 0.92, 0.15, 0.045, 1.01, 0.2, 0.01);
   evMat(mb, M.PAINT, 15);
-  blob(mb, 0, 1.3, 0.025, 0.24, 0.21, 0.16, 14);
-  for (const s of [1, -1]) blob(mb, s * 0.25, 1.47, 0, 0.13, 0.09, 0.12, 10);
-  evMat(mb, M.PAINT, 7); blob(mb, 0, 1.33, 0.155, 0.06, 0.06, 0.02, 8); // gold boss on the chest
+  ell(mb, 0, 1.3, 0.025, 0.24, 0.21, 0.16, 14);
+  for (const s of [1, -1]) ell(mb, s * 0.25, 1.47, 0, 0.13, 0.09, 0.12, 10);
+  evMat(mb, M.PAINT, 7); ell(mb, 0, 1.33, 0.155, 0.06, 0.06, 0.02, 8); // gold boss on the chest
   // neck, head, hair, a short beard line, eyes
-  evMat(mb, M.PAINT, 12); mb.tube([[0, 1.47, 0, 0.055], [0, 1.58, 0.01, 0.05]], 8, false); blob(mb, 0, 1.68, 0.01, 0.105, 0.125, 0.115, 12);
-  blob(mb, 0, 1.665, 0.11, 0.018, 0.025, 0.02, 6); // nose
-  evMat(mb, M.PAINT, 13); blob(mb, 0, 1.745, -0.01, 0.12, 0.085, 0.125, 12); blob(mb, 0, 1.67, -0.07, 0.112, 0.1, 0.07, 10); blob(mb, 0, 1.765, 0.075, 0.1, 0.035, 0.05, 10);
-  evMat(mb, M.PAINT, 8); for (const s of [1, -1]) blob(mb, s * 0.04, 1.69, 0.107, 0.011, 0.011, 0.006, 6);
+  evMat(mb, M.PAINT, 12); mb.tube([[0, 1.47, 0, 0.055], [0, 1.58, 0.01, 0.05]], 8, false); ell(mb, 0, 1.68, 0.01, 0.105, 0.125, 0.115, 12);
+  ell(mb, 0, 1.665, 0.11, 0.018, 0.025, 0.02, 6); // nose
+  evMat(mb, M.PAINT, 13); ell(mb, 0, 1.745, -0.01, 0.12, 0.085, 0.125, 12); ell(mb, 0, 1.67, -0.07, 0.112, 0.1, 0.07, 10); ell(mb, 0, 1.765, 0.075, 0.1, 0.035, 0.05, 10);
+  evMat(mb, M.PAINT, 8); for (const s of [1, -1]) ell(mb, s * 0.04, 1.69, 0.107, 0.011, 0.011, 0.006, 6);
   // arms: sleeve, silver bracer, hand; the sword in the right hand pointing forward (cross-guard gold, blade silver)
   for (const s of [1, -1]) {
     const role = s > 0 ? 1 : 2, x0 = s * 0.25, x1 = s * 0.3, x2 = s * 0.32;
     evMat(mb, M.PAINT, 14, role); mb.tube([[x0, S, 0, 0.06], [x1, 1.19, 0.02, 0.052]], 8, false);
     evMat(mb, M.PAINT, 15, role); mb.tube([[x1, 1.2, 0.02, 0.055], [x2, 0.95, 0.07, 0.05]], 8, false);
-    evMat(mb, M.PAINT, 12, role); blob(mb, x2, 0.92, 0.08, 0.045, 0.05, 0.05, 8);
+    evMat(mb, M.PAINT, 12, role); ell(mb, x2, 0.92, 0.08, 0.045, 0.05, 0.05, 8);
   }
   const hx = 0.32, hy = 0.92, hz = 0.08;
-  evMat(mb, M.PAINT, 17, 1, 1); mb.tube([[hx, hy, hz - 0.1, 0.022], [hx, hy, hz + 0.08, 0.022]], 6); evMat(mb, M.PAINT, 7, 1, 1); blob(mb, hx, hy, hz - 0.12, 0.03, 0.03, 0.03, 6);
+  evMat(mb, M.PAINT, 17, 1, 1); mb.tube([[hx, hy, hz - 0.1, 0.022], [hx, hy, hz + 0.08, 0.022]], 6); evMat(mb, M.PAINT, 7, 1, 1); ell(mb, hx, hy, hz - 0.12, 0.03, 0.03, 0.03, 6);
   mb.box(hx - 0.13, hy - 0.02, hz + 0.08, hx + 0.13, hy + 0.02, hz + 0.12, 0.01);
   evMat(mb, M.PAINT, 15, 1, 1);
   const blade = (x, w, t) => { const z0 = hz + 0.12, z1 = hz + 1.02; sheet(mb, [[x - w, hy, z0], [x + w, hy, z0], [x + w * 0.7, hy, z1 - 0.1], [x, hy, z1], [x - w * 0.7, hy, z1 - 0.1]], [0, 1, 0]); mb.tube([[x, hy, z0, t], [x, hy, z1 - 0.05, t * 0.5]], 4); };
@@ -191,7 +191,7 @@ function meshHero() {
   for (let j = 0; j <= 4; j++) { const v = j / 4, y = 1.5 - v * 1.0, w = 0.22 + 0.14 * v, z = -0.13 - 0.06 * v, row = []; for (let i = 0; i <= 4; i++) { const u = i / 4; row.push([(u - 0.5) * 2 * w, y, z - 0.04 * sin(PI * u)]); } rows.push(row); }
   for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) sheet(mb, [rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]], [0, 0, -1]);
   // sparks round him while transformed (each placed by the shader)
-  for (let i = 0; i < 10; i++) { evMat(mb, M.FIRE, 5, 6, i); blob(mb, 0, 1, 0, 0.05, 0.05, 0.05, 6); }
+  for (let i = 0; i < 10; i++) { evMat(mb, M.FIRE, 5, 6, i); ell(mb, 0, 1, 0, 0.05, 0.05, 0.05, 6); }
   // wave of light from a blow: a flat ring at his feet, grown by the shader
   evMat(mb, M.FIRE, 5, 7); mb.lathe([[1.05, 0.12], [1, 0.3], [0.9, 0.12]], { seg: 32 });
   // the lightning: a jagged stroke from the clouds down to the raised sword's tip (about 3.05 m up)
@@ -210,14 +210,14 @@ function meshShade() {
   const mb = new MB(1 << 12);
   for (const s of [1, -1]) { evMat(mb, M.PAINT, 19, s > 0 ? 3 : 4); mb.tube([[s * 0.13, 1, 0, 0.11], [s * 0.15, 0.55, 0.02, 0.09], [s * 0.13, 0.15, 0, 0.03]], 7); }
   evMat(mb, M.PAINT, 19);
-  blob(mb, 0, 1.25, 0, 0.25, 0.36, 0.17, 12); blob(mb, 0, 0.95, 0, 0.2, 0.18, 0.14, 10);
-  for (const s of [1, -1]) blob(mb, s * 0.27, 1.52, 0, 0.12, 0.1, 0.12, 8);
-  mb.tube([[0, 1.55, 0, 0.07], [0, 1.65, 0.01, 0.065]], 6, false); blob(mb, 0, 1.76, 0.01, 0.12, 0.14, 0.13, 10);
+  ell(mb, 0, 1.25, 0, 0.25, 0.36, 0.17, 12); ell(mb, 0, 0.95, 0, 0.2, 0.18, 0.14, 10);
+  for (const s of [1, -1]) ell(mb, s * 0.27, 1.52, 0, 0.12, 0.1, 0.12, 8);
+  mb.tube([[0, 1.55, 0, 0.07], [0, 1.65, 0.01, 0.065]], 6, false); ell(mb, 0, 1.76, 0.01, 0.12, 0.14, 0.13, 10);
   // helmet: dome, cheek guards, a crest of five spikes
   evMat(mb, M.PAINT, 20);
-  blob(mb, 0, 1.82, -0.005, 0.14, 0.11, 0.15, 10); for (const s of [1, -1]) mb.box(s * 0.1, 1.66, 0.0, s * 0.14, 1.8, 0.11, 0.01);
+  ell(mb, 0, 1.82, -0.005, 0.14, 0.11, 0.15, 10); for (const s of [1, -1]) mb.box(s * 0.1, 1.66, 0.0, s * 0.14, 1.8, 0.11, 0.01);
   for (let k = 0; k < 5; k++) { const z = -0.12 + k * 0.06; mb.tube([[0, 1.9, z, 0.025], [0, 2.02 - abs(k - 2) * 0.03, z - 0.03, 0.004]], 4); }
-  evMat(mb, M.FIRE, 6); for (const s of [1, -1]) blob(mb, s * 0.05, 1.765, 0.118, 0.035, 0.018, 0.014, 6);
+  evMat(mb, M.FIRE, 6); for (const s of [1, -1]) ell(mb, s * 0.05, 1.765, 0.118, 0.035, 0.018, 0.014, 6);
   // arms; blade (right), shield (left)
   for (const s of [1, -1]) {
     const role = s > 0 ? 1 : 2; evMat(mb, M.PAINT, 19, role);
@@ -229,7 +229,7 @@ function meshShade() {
   for (let k = 0; k < 4; k++) sheet(mb, [[0.35, 0.95 + bo[k], bz[k]], [0.35, 0.95 + bo[k + 1], bz[k + 1]], [0.35, 0.95 + bo[k + 1] + 0.07 - k * 0.012, bz[k + 1]], [0.35, 0.95 + bo[k] + 0.08 - k * 0.012, bz[k]]], [1, 0, 0]);
   // the shield: built flat on its own, then laid on the left forearm facing outwards
   const sh = new MB(1 << 10); evMat(sh, M.PAINT, 20, 2); sh.lathe([[0, 0.05], [0.24, 0.03], [0.27, 0], [0.27, -0.02], [0, -0.02]], { seg: 14 });
-  evMat(sh, M.PAINT, 9, 2); blob(sh, 0, 0.06, 0, 0.06, 0.03, 0.06, 6);
+  evMat(sh, M.PAINT, 9, 2); ell(sh, 0, 0.06, 0, 0.06, 0.03, 0.06, 6);
   const sb = sh.build(), f = new Float32Array(sb.vb), sg = new Int8Array(sb.vb), b8 = new Uint8Array(sb.vb), i0 = mb.nv;
   for (let i = 0; i < sb.nv; i++) {
     const o = i * 5, q = i * 20, x = f[o], y = f[o + 1], z = f[o + 2];
@@ -239,7 +239,7 @@ function meshShade() {
   }
   for (let k = 0; k < sb.ib.length; k += 3) mb.tri(i0 + sb.ib[k], i0 + sb.ib[k + 1], i0 + sb.ib[k + 2]);
   // wisps of smoke round the legs
-  for (let i = 0; i < 6; i++) { evMat(mb, M.PAINT, 19, 6, i); blob(mb, 0, 0.3, 0, 0.16, 0.12, 0.16, 7); }
+  for (let i = 0; i < 6; i++) { evMat(mb, M.PAINT, 19, 6, i); ell(mb, 0, 0.3, 0, 0.16, 0.12, 0.16, 7); }
   nocol(mb); mb.mat = 0;
   return mb.build();
 }
@@ -248,43 +248,93 @@ function placeFoes(type, put) { const t = type([meshShade()], K.SOLID, 1e9, 1e9,
 // Gattaglia (tiger.js), 2.5 m nose to rump, 1.08 m at the back, feet at 0, facing +z. Honey fur (21, striped by the
 // shader), cream belly, muzzle and paws (22). Roles: 0 body, 1/2 right/left front leg, 3/4 right/left back leg, 5 tail
 // (part = segment), 6 head. Part 15 on any role is her armour (bronze 7 and blue 14), shown only when she wears it.
-function meshTiger() {
-  const mb = new MB(1 << 13), FUR = 21, CREAM = 22, AR = 15;
+// pan: Graffiombra instead (jungle.js): black all over (23, 24), ember-red eyes, a spiked collar of dark bronze, no armour,
+// a longer tail; the shader makes her leaner
+function meshTiger(pan = false) {
+  const mb = new MB(1 << 13), FUR = pan ? 23 : 21, CREAM = pan ? 24 : 22, AR = 15;
   evMat(mb, M.PAINT, FUR);
-  blob(mb, 0, 0.78, 0, 0.3, 0.29, 0.72, 14); blob(mb, 0, 0.8, 0.52, 0.31, 0.32, 0.36, 12); blob(mb, 0, 0.8, -0.58, 0.29, 0.3, 0.36, 12);
+  ell(mb, 0, 0.78, 0, 0.3, 0.29, 0.72, 14); ell(mb, 0, 0.8, 0.52, 0.31, 0.32, 0.36, 12); ell(mb, 0, 0.8, -0.58, 0.29, 0.3, 0.36, 12);
   mb.tube([[0, 0.88, 0.72, 0.2], [0, 0.98, 0.95, 0.17]], 10, false);
-  evMat(mb, M.PAINT, CREAM); blob(mb, 0, 0.6, 0.05, 0.22, 0.14, 0.62, 12); blob(mb, 0, 0.74, 0.8, 0.18, 0.2, 0.16, 10);
+  evMat(mb, M.PAINT, CREAM); ell(mb, 0, 0.6, 0.05, 0.22, 0.14, 0.62, 12); ell(mb, 0, 0.74, 0.8, 0.18, 0.2, 0.16, 10);
   // head
-  evMat(mb, M.PAINT, FUR, 6); blob(mb, 0, 1.05, 1.1, 0.22, 0.2, 0.22, 14);
+  evMat(mb, M.PAINT, FUR, 6); ell(mb, 0, 1.05, 1.1, 0.22, 0.2, 0.22, 14);
   for (const s of [1, -1]) mb.tube([[s * 0.13, 1.18, 1.03, 0.065], [s * 0.15, 1.3, 1.0, 0.012]], 6);
-  evMat(mb, M.PAINT, CREAM, 6); blob(mb, 0, 0.97, 1.28, 0.12, 0.09, 0.11, 10); for (const s of [1, -1]) blob(mb, s * 0.15, 0.98, 1.17, 0.09, 0.08, 0.08, 8);
-  evMat(mb, M.PAINT, 8, 6); blob(mb, 0, 1.015, 1.385, 0.04, 0.028, 0.025, 8);
-  evMat(mb, M.PAINT, 7, 6); for (const s of [1, -1]) blob(mb, s * 0.085, 1.1, 1.285, 0.032, 0.026, 0.02, 8);
-  evMat(mb, M.PAINT, 8, 6); for (const s of [1, -1]) blob(mb, s * 0.09, 1.1, 1.302, 0.012, 0.02, 0.008, 6);
+  evMat(mb, M.PAINT, CREAM, 6); ell(mb, 0, 0.97, 1.28, 0.12, 0.09, 0.11, 10); for (const s of [1, -1]) ell(mb, s * 0.15, 0.98, 1.17, 0.09, 0.08, 0.08, 8);
+  evMat(mb, M.PAINT, 8, 6); ell(mb, 0, 1.015, 1.385, 0.04, 0.028, 0.025, 8);
+  if (pan) { evMat(mb, M.FIRE, 6, 6); for (const s of [1, -1]) ell(mb, s * 0.085, 1.1, 1.29, 0.036, 0.022, 0.02, 8); }
+  else { evMat(mb, M.PAINT, 7, 6); for (const s of [1, -1]) ell(mb, s * 0.085, 1.1, 1.285, 0.032, 0.026, 0.02, 8);
+    evMat(mb, M.PAINT, 8, 6); for (const s of [1, -1]) ell(mb, s * 0.09, 1.1, 1.302, 0.012, 0.02, 0.008, 6); }
   // legs and paws
   for (const s of [1, -1]) {
     const x = s * 0.17, zf = 0.55, zb = -0.6;
     evMat(mb, M.PAINT, FUR, s > 0 ? 1 : 2); mb.tube([[x, 0.78, zf, 0.12], [x, 0.4, zf + 0.02, 0.09], [x, 0.08, zf + 0.03, 0.075]], 9, false);
-    evMat(mb, M.PAINT, CREAM, s > 0 ? 1 : 2); blob(mb, x, 0.06, zf + 0.07, 0.09, 0.06, 0.12, 8);
+    evMat(mb, M.PAINT, CREAM, s > 0 ? 1 : 2); ell(mb, x, 0.06, zf + 0.07, 0.09, 0.06, 0.12, 8);
     evMat(mb, M.PAINT, FUR, s > 0 ? 3 : 4); mb.tube([[x, 0.86, zb, 0.15], [x, 0.52, zb - 0.1, 0.1], [x, 0.3, zb - 0.03, 0.07], [x, 0.08, zb, 0.07]], 9, false);
-    evMat(mb, M.PAINT, CREAM, s > 0 ? 3 : 4); blob(mb, x, 0.06, zb + 0.05, 0.085, 0.06, 0.11, 8);
+    evMat(mb, M.PAINT, CREAM, s > 0 ? 3 : 4); ell(mb, x, 0.06, zb + 0.05, 0.085, 0.06, 0.11, 8);
   }
   // tail: six segments curling up at the end
   let tp = [0, 0.9, -0.92];
   const TD = [[-0.1, -0.13], [-0.15, -0.08], [-0.15, -0.05], [-0.1, -0.04], [-0.01, -0.06], [0.07, -0.04]];
-  for (let k = 0; k < 6; k++) { const q = [0, tp[1] + TD[k][0], tp[2] + TD[k][1]]; evMat(mb, M.PAINT, FUR, 5, k); mb.tube([[...tp, 0.07 - k * 0.006], [...q, 0.064 - k * 0.006]], 7); tp = q; }
-  evMat(mb, M.PAINT, 4, 5, 5); blob(mb, tp[0], tp[1], tp[2], 0.06, 0.06, 0.07, 6);
+  for (let k = 0; k < 6; k++) { const tl = pan ? 1.45 : 1, q = [0, tp[1] + TD[k][0] * tl, tp[2] + TD[k][1] * tl]; evMat(mb, M.PAINT, FUR, 5, k); mb.tube([[...tp, 0.07 - k * 0.006], [...q, 0.064 - k * 0.006]], 7); tp = q; }
+  evMat(mb, M.PAINT, 4, 5, 5); ell(mb, tp[0], tp[1], tp[2], 0.06, 0.06, 0.07, 6);
+  if (pan) {
+    const cm = new MB(1 << 10); evMat(cm, M.PAINT, 20); cm.lathe([[0.205, -0.03], [0.225, 0], [0.205, 0.03]], { seg: 14 });
+    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; cm.tube([[0.21 * cos(a), 0, 0.21 * sin(a), 0.025], [0.3 * cos(a), 0, 0.3 * sin(a), 0.003]], 4); }
+    const cb = cm.build(), f = new Float32Array(cb.vb), sg = new Int8Array(cb.vb), b8 = new Uint8Array(cb.vb), i0 = mb.nv, c = cos(0.85), s = sin(0.85);
+    for (let i = 0; i < cb.nv; i++) { const o = i * 5, q = i * 20, x = f[o], y = f[o + 1], z = f[o + 2], ny = sg[q + 13], nz = sg[q + 14]; mb.mat = b8[q + 16]; mb.ea = b8[q + 17]; mb.eb = b8[q + 18]; mb.ec = b8[q + 19]; mb.v(x, 0.92 + y * c - z * s, 0.86 + y * s + z * c, sg[q + 12], ny * c - nz * s, ny * s + nz * c); }
+    for (let k = 0; k < cb.ib.length; k += 3) mb.tri(i0 + cb.ib[k], i0 + cb.ib[k + 1], i0 + cb.ib[k + 2]);
+    nocol(mb); mb.mat = 0; return mb.build();
+  }
   // armour: saddle with a bronze rim, chest plate, rump plate, leg guards, crested helmet
-  evMat(mb, M.PAINT, 14, 0, AR); blob(mb, 0, 1.06, 0.02, 0.33, 0.07, 0.36, 12);
-  evMat(mb, M.PAINT, 7, 0, AR); mb.lathe([[0.31, 1.03], [0.34, 1.07], [0.3, 1.1]], { seg: 16 }); blob(mb, 0, 1.13, 0.3, 0.12, 0.06, 0.05, 8);
-  blob(mb, 0, 0.84, 0.84, 0.26, 0.24, 0.1, 12); evMat(mb, M.PAINT, 14, 0, AR); blob(mb, 0, 0.86, 0.9, 0.12, 0.12, 0.04, 8);
-  evMat(mb, M.PAINT, 7, 0, AR); for (const s of [1, -1]) blob(mb, s * 0.27, 0.86, -0.55, 0.07, 0.24, 0.3, 10);
-  evMat(mb, M.PAINT, 14, 0, AR); blob(mb, 0, 1.03, -0.62, 0.28, 0.08, 0.3, 10);
+  evMat(mb, M.PAINT, 14, 0, AR); ell(mb, 0, 1.06, 0.02, 0.33, 0.07, 0.36, 12);
+  evMat(mb, M.PAINT, 7, 0, AR); mb.lathe([[0.31, 1.03], [0.34, 1.07], [0.3, 1.1]], { seg: 16 }); ell(mb, 0, 1.13, 0.3, 0.12, 0.06, 0.05, 8);
+  ell(mb, 0, 0.84, 0.84, 0.26, 0.24, 0.1, 12); evMat(mb, M.PAINT, 14, 0, AR); ell(mb, 0, 0.86, 0.9, 0.12, 0.12, 0.04, 8);
+  evMat(mb, M.PAINT, 7, 0, AR); for (const s of [1, -1]) ell(mb, s * 0.27, 0.86, -0.55, 0.07, 0.24, 0.3, 10);
+  evMat(mb, M.PAINT, 14, 0, AR); ell(mb, 0, 1.03, -0.62, 0.28, 0.08, 0.3, 10);
   for (const s of [1, -1]) { evMat(mb, M.PAINT, 7, s > 0 ? 1 : 2, AR); mb.tube([[s * 0.17, 0.52, 0.565, 0.11], [s * 0.17, 0.3, 0.575, 0.1]], 9); }
-  evMat(mb, M.PAINT, 7, 6, AR); blob(mb, 0, 1.15, 1.08, 0.2, 0.1, 0.2, 12); for (const s of [1, -1]) blob(mb, s * 0.17, 1.05, 1.12, 0.05, 0.1, 0.12, 8);
+  evMat(mb, M.PAINT, 7, 6, AR); ell(mb, 0, 1.15, 1.08, 0.2, 0.1, 0.2, 12); for (const s of [1, -1]) ell(mb, s * 0.17, 1.05, 1.12, 0.05, 0.1, 0.12, 8);
   mb.box(-0.03, 1.02, 1.2, 0.03, 1.2, 1.34, 0.01);
   evMat(mb, M.PAINT, 14, 6, AR); mb.tube([[0, 1.22, 0.92, 0.035], [0, 1.3, 1.02, 0.045], [0, 1.31, 1.15, 0.03]], 6);
   nocol(mb); mb.mat = 0;
   return mb.build();
 }
-function placeTiger(type, put) { put(type([meshTiger()], K.SOLID, 1e9, 1e9, 1e9, 0, ALWAYS | NO_BAKE | NO_MIRROR), 0, 0, 0, 1, Q0, rgb(1, 1, 1, 248 / 255)); }
+function placeTiger(type, put) { const fl = ALWAYS | NO_BAKE | NO_MIRROR; put(type([meshTiger()], K.SOLID, 1e9, 1e9, 1e9, 0, fl), 0, 0, 0, 1, Q0, rgb(0, 1, 1, 248 / 255)); put(type([meshTiger(true)], K.SOLID, 1e9, 1e9, 1e9, 0, fl), 0, 0, 0, 1, Q0, rgb(1 / 255, 1, 1, 248 / 255)); }
+
+// a piece of Gattaglia's armour lying in the jungle temple (jungle.js PIECES), about 0.6 m across, slowly turning in a
+// halo of gold light (role 1) until picked up: 0 the crested helmet, 1 the chest plate, 2 a leg guard, 3 the saddle
+function meshPiece(i) {
+  const mb = new MB(1 << 11);
+  if (i === 0) { evMat(mb, M.PAINT, 7); ell(mb, 0, 0.5, 0, 0.26, 0.15, 0.26, 12); mb.box(-0.04, 0.33, 0.17, 0.04, 0.6, 0.33, 0.01); evMat(mb, M.PAINT, 14); mb.tube([[0, 0.66, -0.2, 0.05], [0, 0.72, 0, 0.06], [0, 0.7, 0.2, 0.04]], 6); }
+  if (i === 1) { evMat(mb, M.PAINT, 7); ell(mb, 0, 0.5, 0, 0.32, 0.28, 0.1, 12); evMat(mb, M.PAINT, 14); ell(mb, 0, 0.52, 0.08, 0.14, 0.14, 0.04, 8); }
+  if (i === 2) { evMat(mb, M.PAINT, 7); mb.tube([[0, 0.3, 0, 0.14], [0, 0.62, 0, 0.13]], 10); evMat(mb, M.PAINT, 14); mb.tube([[0, 0.45, 0, 0.145], [0, 0.49, 0, 0.145]], 10); }
+  if (i === 3) { evMat(mb, M.PAINT, 14); ell(mb, 0, 0.45, 0, 0.36, 0.08, 0.4, 12); evMat(mb, M.PAINT, 7); mb.lathe([[0.34, 0.42], [0.37, 0.46], [0.33, 0.49]], { seg: 16 }); ell(mb, 0, 0.52, 0.3, 0.12, 0.06, 0.05, 8); }
+  evMat(mb, M.FIRE, 1, 1); mb.lathe([[0.62, 0.05], [0.58, 0.1], [0.5, 0.05]], { seg: 20 });
+  for (let k = 0; k < 5; k++) { evMat(mb, M.FIRE, 1, 2, k); ell(mb, 0, 0.5, 0, 0.035, 0.035, 0.035, 5); }
+  nocol(mb); mb.mat = 0;
+  return mb.build();
+}
+// the ruined step temple of the jungle, in its own frame (east +x): four mossy tiers of T_H m, stairs up the east face,
+// a shrine on top with an altar, broken pillars and fallen drums behind. Collision mirrors this in jungle.js jungleY.
+function meshTemple() {
+  const mb = new MB(1 << 14); mb.mat = M.ROCK;
+  for (let k = 0; k < 4; k++) { const a = T_TIER[k], y0 = k * T_H - (k ? 0 : 2); mb.box(-a, y0, -a, a, (k + 1) * T_H, a, 0.15); mb.box(-a - 0.25, (k + 1) * T_H - 0.35, -a - 0.25, a + 0.25, (k + 1) * T_H, a + 0.25, 0.08); }
+  for (let s = 0; s < 24; s++) { const x = 17 - (s + 1) * 0.5; mb.box(x, -1, -2.5, x + 0.5 + 0.02, (s + 1) * 0.5, 2.5, 0.03); }
+  for (const z of [-2.9, 2.9]) mb.box(4.5, -1, z - 0.4, 17.2, 0.6, z + 0.4, 0.05);
+  // shrine: walls with a door to the east, a heavy roof, the altar
+  const Y = T_TOP, W = 3.6, t = 0.7;
+  mb.box(-W, Y, -W, W, Y + 4.6, -W + t, 0.06); mb.box(-W, Y, W - t, W, Y + 4.6, W, 0.06); mb.box(-W, Y, -W, -W + t, Y + 4.6, W, 0.06);
+  mb.box(W - t, Y, -W, W, Y + 4.6, -1.2, 0.06); mb.box(W - t, Y, 1.2, W, Y + 4.6, W, 0.06); mb.box(W - t, Y + 3.2, -1.2, W, Y + 4.6, 1.2, 0.06);
+  mb.box(-W - 0.5, Y + 4.6, -W - 0.5, W + 0.5, Y + 5.4, W + 0.5, 0.1); mb.box(-W + 0.8, Y + 5.4, -W + 0.8, W - 0.8, Y + 6.3, W - 0.8, 0.1);
+  mb.box(-0.8, Y, -0.8, 0.8, Y + 1, 0.8, 0.08);
+  // ruins behind (west): pillars of different heights, drums lying in the ferns
+  for (const [x, z, h] of [[-20, -8, 5], [-20, 0, 2.2], [-20, 8, 6], [-26, -8, 3.4], [-26, 8, 1.5]]) { mb.tube([[x, -1, z, 0.75], [x, h, z, 0.7]], 10); mb.box(x - 0.9, h, z - 0.9, x + 0.9, h + 0.4, z + 0.9, 0.05); }
+  for (const [x, z, a] of [[-23, 4, 0.4], [-28, -2, 1.3], [-17, 12, 2.2]]) mb.tube([[x - cos(a) * 1.2, 0.6, z - sin(a) * 1.2, 0.7], [x + cos(a) * 1.2, 0.6, z + sin(a) * 1.2, 0.7]], 10);
+  return mb.build();
+}
+// the temple, the pieces of armour and the jungle's ground height (world.js)
+function placeJungle(type, put, gH) {
+  JY = gH(TEMPLE[0], TEMPLE[1]);
+  put(type([meshTemple()], K.SOLID), TEMPLE[0], JY, TEMPLE[1], 1, Q0, rgb(0.72, 0.78, 0.64, 1));
+  const fl = ALWAYS | NO_BAKE | NO_MIRROR;
+  PIECES.forEach((p, i) => { const x = TEMPLE[0] + p[0], z = TEMPLE[1] + p[1], y = p[2] ? JY + p[2] : gH(x, z); put(type([meshPiece(i)], K.SOLID, 1e9, 1e9, 1e9, 0, fl), x, y, z, 1, Q0, rgb(i / 255, 1, 1, 249 / 255)); });
+}

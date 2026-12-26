@@ -79,7 +79,7 @@ function buildWorld() {
   for (let k = 0; k < 6; k++) for (const [R, y] of [[57.2, 40.46], [69.3, 30.46], [83.8, 20.46]]) { const c = asin((STAIR.hw + 1) / R); balArc(R, y, SPOKES[k] + c, SPOKES[k] + PI / 3 - c); }
 
   // the castles of Tancredi's world (castles.js) in place of the crystal, lotus, pylons and crystal towers
-  placeCastles(type, put, land.heightAt);
+  placeCastles(type, put, land.heightAt); placeJungle(type, put, land.heightAt);
   placeEvents(type, put); placeHero(type, put); placeFoes(type, put); placeTiger(type, put); // the dragon, the fleets and the hero (events.js)
 
   // water

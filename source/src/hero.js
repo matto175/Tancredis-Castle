@@ -40,7 +40,7 @@ function heroStep(dt, t, dyw, dpt, mf, mr, run) {
   H.vx += (dx * top - H.vx) * k; H.vz += (dz * top - H.vz) * k;
   const sp = hypot(H.vx, H.vz);
   if (sp > 0.3) { let a = atan2(H.vx, -H.vz) - H.yaw; a -= round(a / TAU) * TAU; H.yaw += a * (1 - exp(-dt * 12)); }
-  if (m > 0.1 && !dyw) { let a = H.yaw - H.camYaw; a -= round(a / TAU) * TAU; H.camYaw += a * (1 - exp(-dt * 0.8)) * min(sp / 3, 1); }
+  if (m > 0.1 && mf > 0.1 && !dyw) { let a = H.yaw - H.camYaw; a -= round(a / TAU) * TAU; H.camYaw += a * (1 - exp(-dt * 0.8)) * min(sp / 3, 1); }
   // jump, gravity
   if (H.jumpQ) { H.jumpQ = 0; if (H.ground && !still) { H.vy = (H.ride ? 9.5 : 7.2) + 9 * pw; H.ground = 0; evSound('J'); } }
   H.vy -= GRAV * dt;
@@ -58,7 +58,7 @@ function heroStep(dt, t, dyw, dpt, mf, mr, run) {
   // walking clock (two steps a cycle, about 0.75 m a step), the sword
   H.sp = min(sp / 7.5, 1); H.ph += sp * dt * (TAU / 1.5) / (1 + 0.3 * pw);
   if (H.swingQ) { H.swingQ = 0; if (H.swing < 0 && !still) { H.swing = 0; evSound('S'); } }
-  if (H.swing >= 0) { const was = H.swing; H.swing += dt / SWING_T; if (was < 0.45 && H.swing >= 0.45) { const wv = pw > 0.5; if (wv) { H.wave = 0; evSound('W'); } foesBlow(pw, wv); } if (H.swing >= 1) H.swing = -1; }
+  if (H.swing >= 0) { const was = H.swing; H.swing += dt / SWING_T; if (was < 0.45 && H.swing >= 0.45) { const wv = pw > 0.5; if (wv) { H.wave = 0; evSound('W'); } foesBlow(pw, wv); panBlow(pw, wv); } if (H.swing >= 1) H.swing = -1; }
   if (H.wave >= 0) { H.wave += dt; if (H.wave > 0.8) H.wave = -1; }
   // camera behind and above his head; kept out of the ground
   const s = 1 + 0.3 * pw, D = H.camD * s, cp = cos(H.camPitch), hx = H.x, hy = H.y + 1.6 * s + (H.ride ? 0.5 : 0), hz = H.z;

@@ -12,7 +12,10 @@ per passare al volo libero e tornare all'eroe. Z (o "Ombre" nel menu) fa arrivar
 due colpi di spada e svaniscono in una nuvola; l'eroe ha cinque cuori.
 Sul viale sud aspetta Gattaglia, la tigre color miele: è curiosa, ti segue e gioca. R (o il pulsante 🐯) per salirle
 in groppa e scendere; X (o 🛡) per la sua armatura di bronzo e blu, quando avrai trovato i quattro pezzi nel tempio della giungla.
-N (o "Mappa" nel menu) apre la mappa del regno. Gli stessi comandi sono anche pulsanti sullo schermo; su tablet il pollice
+N (o "Mappa" nel menu) apre la mappa del regno.
+Oltre la porta ovest c'è la Giungla di Smeraldo: alberi giganti, liane, felci e un tempio a gradoni in rovina con i
+quattro pezzi dell'armatura di Gattaglia (due sulle terrazze, uno tra le colonne dietro, uno sull'altare in cima).
+Nella giungla si nasconde Graffiombra, la pantera nera di Lord Vipero: tre colpi di spada e scappa. Gli stessi comandi sono anche pulsanti sullo schermo; su tablet il pollice
 sinistro fa da joystick.
 
 In volo: W A S D per volare, Q / E giù e su, mouse per guardarsi intorno, M per la musica, Esc per il menu.

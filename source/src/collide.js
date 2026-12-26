@@ -114,6 +114,7 @@ function surfaceAt(x, z, y0) {
     }
   }
   if (r < 900) { const b = builtY(x, z, r, t); if (b > h) { h = b; nat = 0; } }
+  { const j = jungleY(x, z); if (j > h) { h = j; nat = 0; } } // the jungle temple and the giant trunks (jungle.js)
   // sea, and the river in its valley
   let w = 0; if (z < RIV_Z0 && riverDist(x, z) < RIV_SHELF - 2) w = riverLevel(z);
   if (h < w) COL[0] = w + CLEAR_W; else COL[0] = h + CLEAR;

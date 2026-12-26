@@ -17,6 +17,7 @@ const SPECIES = {
   olive: { trunk: 2.2, r0: 0.36, lean: 0.5, boughs: 5, spread: 52, len: 3.9, twigs: 5, gnarl: 0.75, lift: 0.12, tile: LT.OLIVE, cards: 34, size: 0.5, clump: 1.35 },
   plane: { trunk: 4.0, r0: 0.42, lean: 0.2, boughs: 6, spread: 44, len: 5.6, twigs: 5, gnarl: 0.45, lift: 0.2, tile: LT.BROAD, cards: 34, size: 0.66, clump: 1.9 },
   pine: { trunk: 9, r0: 0.42, lean: 0.25, boughs: 7, spread: 66, len: 4.8, twigs: 4, gnarl: 0.35, lift: 0.3, tile: LT.PINE, cards: 32, size: 0.72, clump: 1.7, flat: 0.5 },
+  giant: { trunk: 12, r0: 0.95, lean: 0.12, boughs: 7, spread: 72, len: 8.5, twigs: 6, gnarl: 0.4, lift: 0.08, tile: LT.BROAD, cards: 64, size: 0.62, clump: 2.1, flat: 0.55 }, // the jungle's (jungle.js)
   bloom: { trunk: 1.7, r0: 0.3, lean: 0.6, boughs: 6, spread: 58, len: 3.6, twigs: 5, gnarl: 0.5, lift: 0.18, tile: LT.BLOSSOM, tile2: LT.BROAD, frac2: 0.25, cards: 30, size: 0.5, clump: 1.35 },
 };
 // LOD 4 (Low only, for forests on phones): every third cluster, one-segment trunk, ~20 triangles

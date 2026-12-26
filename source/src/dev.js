@@ -59,6 +59,11 @@
   window.__gatSim = (n, mf, ride) => { heroPlace(0, 236, 0); HERO.on = 1; gatPlace(5, 224, PI); GAT.met = 0; HERO.ride = 0; const out = []; if (ride) heroPlace(5, 226.5, 0);
     for (let i = 0; i < n; i++) { F[TIME] += 1 / 60; if (ride && i === 60) gatRide(); heroStep(1 / 60, F[TIME], 0, 0, i < 120 ? 0 : mf, 0, ride ? 1 : 0); HERO.camYaw = 0; gatStep(1 / 60, F[TIME]); if (i % 120 === 0) out.push([HERO.x, HERO.z, GAT.x, GAT.z].map((v) => +v.toFixed(1)).concat([GAT.met, HERO.ride, +GAT.sit.toFixed(2)])); }
     toggleMappa(); const shown = !document.getElementById('mapPanel').hidden; toggleMappa(); out.push(['mappa', shown]); return out; };
+  window.__js = (s) => eval(s);
+  // the jungle by script: Graffiombra comes, the hero turns to her and swings every `swing` frames; then the pieces
+  window.__panSim = (n, swing) => { heroPlace(-640, -20, 0); HERO.on = 1; HERO.ride = 0; FOES.hearts = 5; PAN.st = 0; PAN.away = -1e9; PAN.inT = 0; const out = [];
+    for (let i = 0; i < n; i++) { F[TIME] += 1 / 60; if (swing && i % swing === 0 && PAN.st >= 2) HERO.swingQ = 1; if (PAN.st) HERO.camYaw = atan2(PAN.x - HERO.x, -(PAN.z - HERO.z)); heroStep(1 / 60, F[TIME], 0, 0, 0, 0, 0); if (PAN.st) HERO.yaw = HERO.camYaw; foesStep(1 / 60, F[TIME]); panStep(1 / 60, F[TIME]); if (i % 120 === 0) out.push([PAN.st, PAN.hp, FOES.hearts, +hypot(PAN.x - HERO.x, PAN.z - HERO.z).toFixed(1)]); }
+    gatGot = 0; const got = []; for (const p of PIECES) { heroPlace(TEMPLE[0] + p[0], TEMPLE[1] + p[1], 0); got.push(+(HERO.y - JY).toFixed(1)); piecesStep(); } out.push(['pezzi', gatGot, got]); return out; };
   window.__heroRun = (o) => {
     const out = []; if (o.at) heroPlace(o.at[0], o.at[1], o.yaw || 0); HERO.on = 1; HERO.camYaw = o.yaw || 0;
     for (let i = 0; i < o.n; i++) { if (o.jumpAt && o.jumpAt.includes(i)) HERO.jumpQ = 1; F[TIME] += 1 / 60; heroStep(1 / 60, F[TIME], 0, 0, o.mf || 0, o.mr || 0, o.run || 0); HERO.camYaw = o.yaw || 0; if (i % 30 === 0) out.push([HERO.x, HERO.y, HERO.z].map((v) => +v.toFixed(2))); }
@@ -81,8 +86,10 @@
       if (o.foes) window.__foes(o.foes, o.hearts);
       // Gattaglia: { x, z (from the hero), yaw, ride, arm, sit, look, sp (0-1, her trot), air }
       const gt = o.gat; if (gt) { GAT.met = 1; GAT.arm = gt.arm ? 1 : 0; HERO.ride = gt.ride ? 1 : 0; if (gt.ride) gatPlace(HERO.x, HERO.z, HERO.yaw); else gatPlace(HERO.x + (gt.x || 0), HERO.z + (gt.z || 0), gt.yaw ?? 0); }
+      // Graffiombra: { x, z (from the hero), yaw, st, sp, air }
+      const pn = o.pan; const pfix = () => { if (!pn) return; Object.assign(PAN, { st: pn.st ?? 2, x: HERO.x + pn.x, z: HERO.z + pn.z, yaw: pn.yaw ?? 0, sp: pn.sp || 0, ph: F[TIME] * (pn.sp || 0) * 9, ground: pn.air ? 0 : 1, t: pn.t ?? 0.3, hit: 0 }); PAN.y = heroFloor(PAN.x, PAN.z, HERO.y + 2) + (pn.air || 0); };
       const gfix = () => { if (!gt) return; if (!gt.ride) { gatPlace(GAT.x, GAT.z, GAT.yaw); GAT.sp = gt.sp || 0; GAT.ph = F[TIME] * (gt.sp || 0) * 9; GAT.ground = gt.air ? 0 : 1; } GAT.sit = gt.sit || 0; GAT.look = gt.look || 0; };
-      for (let i = 0; i < n; i++) { F[TIME] += dt; if (o.hero) { const h = o.hero; if (h.swing !== undefined) HERO.swing = h.swing; const c = heroStep(dt, F[TIME], 0, 0, h.walk ? 1 : 0, 0, (h.walk || 0) > 4); HERO.camYaw = h.camYaw ?? h.yaw ?? 0; if (h.air) { HERO.ground = 0; HERO.y += 0; } F[CX] = c[0]; F[CY] = c[1]; F[CZ] = c[2]; F[YAW] = c[3]; F[PIT] = c[4]; } if (gt) { const sx = GAT.x, sz = GAT.z, sy = GAT.yaw; gatStep(dt, F[TIME]); if (!gt.ride) { GAT.x = sx; GAT.z = sz; GAT.yaw = sy; } gfix(); } draw(); if (i < n - 1 && i % 8 === 7) await Q.onSubmittedWorkDone(); }
+      for (let i = 0; i < n; i++) { F[TIME] += dt; if (o.hero) { const h = o.hero; if (h.swing !== undefined) HERO.swing = h.swing; const c = heroStep(dt, F[TIME], 0, 0, h.walk ? 1 : 0, 0, (h.walk || 0) > 4); HERO.camYaw = h.camYaw ?? h.yaw ?? 0; if (h.air) { HERO.ground = 0; HERO.y += 0; } F[CX] = c[0]; F[CY] = c[1]; F[CZ] = c[2]; F[YAW] = c[3]; F[PIT] = c[4]; } pfix(); if (gt) { const sx = GAT.x, sz = GAT.z, sy = GAT.yaw; gatStep(dt, F[TIME]); if (!gt.ride) { GAT.x = sx; GAT.z = sz; GAT.yaw = sy; } gfix(); } draw(); if (i < n - 1 && i % 8 === 7) await Q.onSubmittedWorkDone(); }
       out.push(grab(o.crop));
     }
     await Q.onSubmittedWorkDone();

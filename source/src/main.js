@@ -72,7 +72,7 @@ const waterBG = [0, 1, 2, 3, 4].map((m) => blitBG(mipView(tWater, m)));
 
 // views
 // main, mirror and shadow views each have a uniform block (struct View in sh_base.js)
-const NU = 308, V_MAIN = 0, V_MIR = 1, V_SH = 2;
+const NU = 320, V_MAIN = 0, V_MIR = 1, V_SH = 2;
 const UB = [0, 1, 2].map(() => new Float32Array(NU)), ubo = UB.map(() => device.createBuffer({ size: NU * 4, usage: BU.UNIFORM | BU.COPY_DST }));
 const O_SM = 48, O_CAM = 112, O_RES = 116, O_JIT = 120, O_SUN = 124, O_SUNC = 128, O_RIGHT = 132, O_UP = 136, O_FWD = 140, O_PL = 144, O_PULSE = 168, O_MISC = 172, O_LODC = 176, O_LODB = 180, O_EV = 184, O_HERO = 188, O_FOE = 200, O_TIG = 296;
 const TANH = tan(30 * DEG), NEAR = 0.3, EXPO = EXPO_ORA;
@@ -585,7 +585,7 @@ function frame(now) {
   if (HERO.on) {
     // the hero (hero.js): keys or the on-screen stick move him, the mouse or a finger turns the camera
     const c = heroStep(dt, F[TIME], dyw, dpt, clamp(kf - kb - JOY[1], -1, 1), clamp(kr - kl + JOY[0], -1, 1), ks || hypot(JOY[0], JOY[1]) > 0.85);
-    foesStep(dt, F[TIME]); gatStep(dt, F[TIME]); gatHud();
+    foesStep(dt, F[TIME]); gatStep(dt, F[TIME]); gatHud(); panStep(dt, F[TIME]); piecesStep();
     F[CX] = x = c[0]; F[CY] = y = c[1]; F[CZ] = z = c[2]; F[YAW] = c[3]; F[PIT] = c[4]; F[VX] = F[VY] = F[VZ] = 0;
   } else {
     // one finger flies forward, a second flies fast
