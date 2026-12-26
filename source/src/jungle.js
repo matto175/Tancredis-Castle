@@ -50,6 +50,7 @@ function panStep(dt, t) {
   const dx = H.x - P.x, dz = H.z - P.z, d = hypot(dx, dz) + 1e-3, face = atan2(dx, -dz);
   const turn = (a0, k) => { let a = a0 - P.yaw; a -= round(a / TAU) * TAU; P.yaw += a * min(dt * k, 1); };
   const move = (vx, vz) => { const nx = P.x + vx * dt, nz = P.z + vz * dt, y = heroFloor(nx, nz, P.y); if (y > -1e8 && y - P.y < 1.3) { P.x = nx; P.z = nz; if (P.ground) P.y = max(y, P.y - 0.6); return 1; } return 0; };
+  if (TK.on && TK.who.k === 'pan' && P.st < 5) { turn(face, 4); P.sp = 0; P.t = 0; return; } // she listens (parla.js)
   if (P.st === 5) { P.sp = 1; turn(atan2(-dx, dz), 6); move(sin(P.yaw) * 13, -cos(P.yaw) * 13); P.ph += 13 * dt * TAU / 2.6; if (P.t > 2.5) { P.st = 0; P.away = t; panHud(); } return; }
   if (!inside && d > 40) { P.st = 0; P.away = t - 30; panHud(); return; }
   if (P.st === 1) { turn(face, 3); P.sp = 0; if (P.t > 2.2) { P.st = 2; P.t = 0; P.dir = Math.random() < 0.5 ? 1 : -1; } }

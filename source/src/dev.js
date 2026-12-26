@@ -2,6 +2,7 @@
 // F: fly the scripted 60 s path; B: the same flight as a benchmark; F, B or 1-6 stop a flight
 // for tools/shot.mjs (?auto=1): __shot() stills and fly-through frames, __bench() benchmark, __stats() GPU time per stage
 {
+  window.__x = (c) => eval(c); // tools: run a line inside the page's scope
   const LOGN = 1 << 16, logFrame = new Float32Array(LOGN), logGpu = new Float32Array(LOGN);
   let flying = false, bench = false, nFrame = 0, nGpu = 0, seenGpu = 0, tPrev = 0, finish = null, late = '';
   const stop = () => { flying = bench = false; };

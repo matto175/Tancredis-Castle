@@ -112,7 +112,7 @@ function populate({ type, put, paint, MAP, balRun, gH, hard }) {
   for (let k = 0; k < 6; k++) for (const [m, r] of [[0, 162], [1, 282]]) {
     const s = SPOKES[k], x = r * cos(s), z = r * sin(s);
     if (zoneOf(x, z) !== (m ? 4 : 2) || edgeDist(x, z) < (m ? 6 : 4)) continue;
-    put(tKids[m][(k + m) % 3], x, LAND, z, 1, qYaw(k * 1.7 + m), rgb(1, 1, 1, (k * 2 + m + 1) / 13));
+    put(tKids[m][(k + m) % 3], x, LAND, z, 1, qYaw(k * 1.7 + m), rgb(1, 1, 1, (k * 2 + m + 1) / 13)); CHI.push({ k: m ? 'rincorsa' : 'girotondo', x, z, r: m ? 3.2 : 1.2, n: k * 2 + m }); // to talk to (parla.js)
     if (AUTO) console.log(`bambini ${m ? 'rincorsa' : 'girotondo'} spoke ${k} at ${x.toFixed(1)},${z.toFixed(1)}`);
   }
   // trees and flowers in the city

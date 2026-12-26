@@ -588,7 +588,7 @@ function frame(now) {
     const c = DRG.on ? drgStep(dt, F[TIME], dyw, dpt, mfk, mrk, rk) : heroStep(dt, F[TIME], dyw, dpt, mfk, mrk, rk);
     if (typeof albumUiTick === 'function') albumUiTick(dt);
     typeof corsaUiTick === 'function' && corsaUiTick(dt);
-    foesStep(dt, F[TIME]); gatStep(dt, F[TIME]); gatHud(); panStep(dt, F[TIME]); piecesStep();
+    foesStep(dt, F[TIME]); gatStep(dt, F[TIME]); gatHud(); panStep(dt, F[TIME]); piecesStep(); parlaTick(dt); c[4] -= 0.17 * TK.view; // talking (parla.js): the view a little lower, above the panel
     F[CX] = x = c[0]; F[CY] = y = c[1]; F[CZ] = z = c[2]; F[YAW] = c[3]; F[PIT] = c[4]; F[VX] = F[VY] = F[VZ] = 0;
   } else {
     // one finger flies forward, a second flies fast
