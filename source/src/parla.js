@@ -64,7 +64,7 @@ addEventListener('keydown', (e) => {
   if (!document.body.classList.contains('g') || e.ctrlKey || e.metaKey || e.altKey) return;
   if (!TK.on) { if (e.code === 'KeyE' && !e.repeat && TK.near && !/^(INPUT|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); e.stopImmediatePropagation(); parlaApri(TK.near); } return; }
   if (e.target === pIn) { if (e.code === 'Escape') pIn.blur(); e.stopImmediatePropagation(); return; }
-  const n = /^(?:Digit|Numpad)([1-4])$/.exec(e.code); if (n) { e.stopImmediatePropagation(); if (!e.repeat) parlaRisponde(n[1] - 1); } else if (e.code === 'Escape') { e.stopImmediatePropagation(); parlaChiudi(); } else if (e.code === 'KeyE') e.stopImmediatePropagation();
+  const n = /^(?:Digit|Numpad)([1-4])$/.exec(e.code); if (n) { e.stopImmediatePropagation(); if (!e.repeat) parlaRisponde(n[1] - 1); } else if (e.code === 'Escape') { e.stopImmediatePropagation(); parlaChiudi(); } else if (/^(KeyE|Digit\d)$/.test(e.code)) e.stopImmediatePropagation();
 }, true);
 
 // ---- this world: Tancredi's Castle

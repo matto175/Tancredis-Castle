@@ -591,6 +591,7 @@ function frame(now) {
     foesStep(dt, F[TIME]); gatStep(dt, F[TIME]); gatHud(); panStep(dt, F[TIME]); piecesStep(); parlaTick(dt); c[4] -= 0.17 * TK.view; // talking (parla.js): the view a little lower, above the panel
     F[CX] = x = c[0]; F[CY] = y = c[1]; F[CZ] = z = c[2]; F[YAW] = c[3]; F[PIT] = c[4]; F[VX] = F[VY] = F[VZ] = 0;
   } else {
+    parlaTick(dt); // in flight nobody is near: closes the talk and hides its button
     // one finger flies forward, a second flies fast
     const sp = (ks || tN > 1 ? 100 : 12.5) * spd, k = 1 - exp(-dt * 5), mf = kf - kb + (tN > 0 ? 1 : 0), mr = kr - kl, mu = ku - kd, cp = cos(pitch), sy = sin(yaw), cw = cos(yaw);
     const vx = F[VX] + ((sy * cp * mf + cw * mr) * sp - F[VX]) * k, vy = F[VY] + ((sin(pitch) * mf + mu) * sp - F[VY]) * k, vz = F[VZ] + ((-cw * cp * mf + sy * mr) * sp - F[VZ]) * k;
