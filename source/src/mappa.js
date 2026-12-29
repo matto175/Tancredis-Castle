@@ -26,6 +26,7 @@ const toggleMappa = (() => {
   function paint() {
     sheet.width = sheet.height = size * 3; panel.width = panel.height = size * 2;
     panel.id = 'mapPanel';
+    panel.hidden = true;
     panel.addEventListener('pointermove', (e) => { hover = mapPick(e); panel.style.cursor = hover >= 0 ? 'pointer' : 'default'; });
     panel.addEventListener('pointerdown', (e) => { e.stopPropagation(); const i = mapPick(e); if (i >= 0) mapGo(i); });
     panel.setAttribute('aria-label', 'Mappa del castello, nord in alto');
