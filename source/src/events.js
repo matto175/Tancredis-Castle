@@ -164,6 +164,10 @@ function meshHero() {
   evMat(mb, M.PAINT, 15);
   ell(mb, 0, 1.3, 0.025, 0.24, 0.21, 0.16, 14);
   for (const s of [1, -1]) ell(mb, s * 0.25, 1.47, 0, 0.13, 0.09, 0.12, 10);
+  // a gold circlet with a blue stone, and gold rims on the shoulder guards
+  evMat(mb, M.PAINT, 7); mb.lathe([[0.122, 1.72], [0.132, 1.735], [0.13, 1.755], [0.12, 1.762]], { seg: 16 });
+  evMat(mb, M.FIRE, 5); ell(mb, 0, 1.74, 0.13, 0.02, 0.022, 0.012, 6);
+  evMat(mb, M.PAINT, 7); for (const s of [1, -1]) mb.lathe([[0.12, -0.005], [0.135, 0.01], [0.12, 0.025]], { seg: 12, cx: s * 0.25, cy: 1.43, cz: 0 });
   // his emblem on the breastplate: a gold thunderbolt
   evMat(mb, M.FIRE, 1); mb.poly([[0.03, 1.42, 0.19], [-0.06, 1.3, 0.2], [0.0, 1.3, 0.2], [-0.04, 1.18, 0.19], [0.07, 1.33, 0.2], [0.01, 1.33, 0.2]], [0, 0, 1]);
   evMat(mb, M.PAINT, 7); ell(mb, 0, 1.33, 0.155, 0.06, 0.06, 0.02, 8); // gold boss on the chest
@@ -356,9 +360,20 @@ function meshTorch() {
   nocol(mb); mb.mat = 0;
   return mb.build();
 }
+const TORCHES = [], TL_U = new Float32Array(32);
 function placeTorches(type, put, gH) {
   const t = type([meshTorch()], K.SOLID, 1e9, 1e9, 1e9, 0, ALWAYS | NO_BAKE | NO_MIRROR);
-  for (let z = 120; z <= 440; z += 32) for (const x of [-9, 9]) { if (z > 220 && z < 250) continue; put(t, x, gH(x, z), z, 1.3, Q0, rgb(1, 1, 1, 250 / 255)); }
+  for (let z = 120; z <= 440; z += 32) for (const x of [-9, 9]) { if (z > 220 && z < 250) continue; const y = gH(x, z); put(t, x, y, z, 1.3, Q0, rgb(1, 1, 1, 250 / 255)); TORCHES.push([x, y + 3.5, z]); }
+}
+// the eight torches nearest the camera light what is round them (sh_light.js), flickering; while the hero is
+// transformed his sword lights him blue-white, and the dragon's fire lights what it reaches (strength < 0: blue)
+function torchLights(t) {
+  TL_U.fill(0); const cx = F[CX], cz = F[CZ];
+  const near = TORCHES.map((p) => [hypot(p[0] - cx, p[2] - cz), p]).sort((a, b) => a[0] - b[0]);
+  let k = 0;
+  if (HERO.on && heroPower(t) > 0.05) { TL_U.set([HERO.x, HERO.y + 1.6, HERO.z, -0.35 * heroPower(t)], 0); k = 1; }
+  for (let i = 0; k < 8 && i < near.length; i++, k++) { const p = near[i][1], f = 1 + 0.18 * sin(t * 13 + p[2]) + 0.1 * sin(t * 29 + p[0]); TL_U.set([p[0], p[1], p[2], f], k * 4); }
+  return TL_U;
 }
 
 // a banner on each watch tower's spire: a bronze pole and a blue cloth with the gold thunderbolt of the castle, waving

@@ -264,7 +264,15 @@ fn shafts(fc: vec2f, z: f32, rd: vec3f) -> vec3f {
   let lc = vec3f(0., 60., 0.) - wp; let dl = dot(lc, lc);
   col += dc * vec3f(1., .82, .55) * (.5 + .5 * view.pulse.y + 1.6 * view.pulse.z) * 28. / (dl + 90.) * sat(dot(N, lc) * inverseSqrt(dl) * .7 + .3) * ao;
   // the pulse runs along gold inlay and sweeps a ring of light near the ground
-  col += pu * g0.a * 9. + dc * pu * .55 * exp(-max(wp.y - 12., 0.) / 40.) * (.4 + .6 * ao);
+  col += vec3f(1., .74, .32) * lum(pu) * g0.a * 3. + dc * pu * .55 * exp(-max(wp.y - 12., 0.) / 40.) * (.4 + .6 * ao);
+  // torches (and the transformed hero's sword): warm light falling off with distance
+  for (var i = 0u; i < 8u; i++) {
+    let tl = view.tl[i]; if (tl.w == 0.) { continue; }
+    let lv = tl.xyz - wp; let d2 = dot(lv, lv); if (d2 > 400.) { continue; }
+    let lc = select(vec3f(1., .55, .22), vec3f(.45, .7, 1.), tl.w < 0.);
+    let tk = lum(view.sunc.rgb) / ${SUNK} * select(1., 2.2, ${NIGHT} == 1);
+    col += (dc + f0 * .5) * lc * abs(tl.w) * tk * 1.1 / (d2 + 2.) * sat(dot(N, lv) * inverseSqrt(d2) * .8 + .2) * (1. - sat(d2 / 400.)) * (.5 + .5 * ao);
+  }
   // lit windows, eyes and magic light shine by themselves
   let gk = lum(view.sunc.rgb) / ${SUNK} * select(1., 1.4, ${NIGHT} == 1);
   if (glow) { col += alb * gk * .55; }

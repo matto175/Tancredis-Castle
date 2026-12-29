@@ -72,9 +72,9 @@ const waterBG = [0, 1, 2, 3, 4].map((m) => blitBG(mipView(tWater, m)));
 
 // views
 // main, mirror and shadow views each have a uniform block (struct View in sh_base.js)
-const NU = 336, V_MAIN = 0, V_MIR = 1, V_SH = 2;
+const NU = 368, V_MAIN = 0, V_MIR = 1, V_SH = 2;
 const UB = [0, 1, 2].map(() => new Float32Array(NU)), ubo = UB.map(() => device.createBuffer({ size: NU * 4, usage: BU.UNIFORM | BU.COPY_DST }));
-const O_SM = 48, O_CAM = 112, O_RES = 116, O_JIT = 120, O_SUN = 124, O_SUNC = 128, O_RIGHT = 132, O_UP = 136, O_FWD = 140, O_PL = 144, O_PULSE = 168, O_MISC = 172, O_LODC = 176, O_LODB = 180, O_EV = 184, O_HERO = 188, O_FOE = 200, O_TIG = 296, O_DRG = 320, O_CAT2 = 328, O_HERO4 = 332;
+const O_SM = 48, O_CAM = 112, O_RES = 116, O_JIT = 120, O_SUN = 124, O_SUNC = 128, O_RIGHT = 132, O_UP = 136, O_FWD = 140, O_PL = 144, O_PULSE = 168, O_MISC = 172, O_LODC = 176, O_LODB = 180, O_EV = 184, O_HERO = 188, O_FOE = 200, O_TIG = 296, O_DRG = 320, O_CAT2 = 328, O_HERO4 = 332, O_TL = 336;
 const TANH = tan(30 * DEG), NEAR = 0.3, EXPO = EXPO_ORA;
 // sun at the ground: atmospheric transmittance x 1.35 (keeps sunlit paving warm rather than grey)
 const AT = atmo(), SUNC = AT.Ts.map((t, i) => t * E0 * 1.35 * SUNK * (NIGHT ? [0.7, 0.85, 1.25][i] : 1));
@@ -441,7 +441,7 @@ function render() {
   let mir = MIRROR ? 1 - sstep(170, 235, cy) : 0;
   for (let k = 0; k < 5; k++) { const o = O_PL + k * 4; if (U[o + 1] * WATER + U[o + 3] < -445) mir = 0; }
   U[O_PULSE + 3] = mir;
-  evTick(t); heroU(t); foesU(t); gatU(t); for (const B of UB) { B.set(EVU, O_EV); B.set(HU, O_HERO); B.set(FOE_U, O_FOE); B.set(GU, O_TIG); B.set(drgU(), O_DRG); B.set(CAT2, O_CAT2); B.set(HU4, O_HERO4); }
+  evTick(t); heroU(t); foesU(t); gatU(t); for (const B of UB) { B.set(EVU, O_EV); B.set(HU, O_HERO); B.set(FOE_U, O_FOE); B.set(GU, O_TIG); B.set(drgU(), O_DRG); B.set(CAT2, O_CAT2); B.set(HU4, O_HERO4); B.set(torchLights(t), O_TL); }
   if (CASC) {
     // cascade: a 92 m box around the point 36 m ahead of the camera
     shadowMat(O_SM, cx + U[O_FWD] * 36, cy + U[O_FWD + 1] * 36, cz + U[O_FWD + 2] * 36, 46, -420, 700, CASC, true);
