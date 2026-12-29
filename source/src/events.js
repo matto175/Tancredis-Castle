@@ -200,6 +200,8 @@ function meshHero() {
   evMat(mb, M.FIRE, 5, 8);
   const pts = []; let bx = 0.31, bz = 0.05; for (let k = 0; k <= 14; k++) { const y = 3.05 + k * k * 0.45; pts.push([bx, y, bz, 0.06 + k * 0.012]); bx += (h2(k, 3) - 0.5) * (1 + k * 0.4); bz += (h2(k, 7) - 0.5) * (1 + k * 0.4); }
   mb.tube(pts, 5);
+  // sparks where a blow lands (role 10), flung out by the shader
+  for (let i = 0; i < 12; i++) { evMat(mb, M.FIRE, i % 3 ? 1 : 2, 10, i); ell(mb, 0, 1, 0, 0.06, 0.06, 0.06, 5); }
   // the blade's trail through a cut (role 9): a strip, x along the arc and y across it, laid out by the shader
   evMat(mb, M.FIRE, 1, 9); for (let i = 0; i < 16; i++) mb.poly([[i / 16, 0, 0], [(i + 1) / 16, 0, 0], [(i + 1) / 16, 1, 0], [i / 16, 1, 0]], [0, 0, 1]);
   nocol(mb); mb.mat = 0;

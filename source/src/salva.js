@@ -20,6 +20,12 @@ function salva() {
   try { localStorage[SALVA_KEY] = JSON.stringify(p); salvaKo = false; } catch { salvaKo = true; }
   salvaP = p; salvaMenu();
 }
+// saving on request (the 💾 button, the menu's Salva partita): the same as the automatic save, said out loud
+function salvaOra() {
+  salva(); if (salvaKo) { heroSay('Questo browser non permette di salvare'); return; }
+  const n = $('svn'); if (n) { n.textContent = '💾 Partita salvata!'; n.className = 'on'; clearTimeout(salvaOra.t); salvaOra.t = setTimeout(() => { n.className = ''; }, 1800); }
+  evSound('Z');
+}
 function salvaMenu() {
   $('sn').style.display = salvaP ? '' : 'none'; let g = '';
   try { const s = albumCreate(IMPRESE, localStorage).stato(); g = ` · ${s.gemme} ${s.gemme === 1 ? 'gemma' : 'gemme'} su ${s.imprese.length}`; } catch {}
@@ -49,6 +55,7 @@ function salvaInizio() {
     DRG.on = 0; HERO.ride = 0; HERO.camD = 4.4; heroMode(1); heroPlace(HERO_START[0], HERO_START[2], HERO_START[3]); HERO.camPitch = -0.1;
     gatPlace(...GAT_HOME); $('d').click();
   };
+  $('svb').onclick = () => { salvaOra(); salvaMenu(); }; $('usv').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); salvaOra(); });
   salvaOn = true; salvaMenu(); setInterval(() => { if (!menu && !document.hidden) salva(); }, 3000);
   addEventListener('pagehide', salva); document.addEventListener('visibilitychange', () => { if (document.hidden) salva(); });
   // ask the browser not to clear it when space runs short (Firefox would show a question)

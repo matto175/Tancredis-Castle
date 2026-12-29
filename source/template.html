@@ -57,6 +57,10 @@ button, a { padding: 0; border: 0; background: none; font: inherit; letter-spaci
 #d::before { inset: .22em; z-index: 0; background: none; box-shadow: inset 0 0 0 1px #14171c59; }
 #d:hover, #f a:hover { filter: brightness(1.12); }
 #d:active { filter: brightness(.95); }
+#svn { position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%) scale(.9); padding: .5em 1.1em; border-radius: .4em; background: #14171ce6; box-shadow: inset 0 0 0 2px #d9963a; color: #ffda8b; font: bold 1.5em Georgia, serif; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 30; }
+#svn.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+#miniMap { position: absolute; right: 1em; top: 3.6em; width: min(22vmin, 190px); height: auto; border-radius: 50%; border: 3px solid #bc803c; box-shadow: 0 .3em 1em #000a; pointer-events: none; display: none; }
+.g #miniMap { display: block; } .g #miniMap.off { display: none; }
 #sv { font-size: .95em; text-align: center; color: #f6d9a8; } #sv:empty { display: none; }
 #d:focus-visible { outline-color: #14171c; outline-offset: -.35em; }
 /* detail level: three segments, the current one lit, the others reload the page with theirs */
@@ -110,14 +114,14 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
   white-space: pre-wrap; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none;
 }
 /* the hero (html.hero): round buttons on the right above the bar, the stick where the left thumb goes down, the shout */
-#u { position: absolute; right: 1.2em; bottom: 1.4em; display: none; grid-template-columns: auto auto; gap: .7em; }
+#u { position: absolute; right: 1.2em; bottom: 1.4em; display: none; grid-template-columns: auto auto auto; gap: .55em; }
 .hero .g #u { display: grid; }
 #u button {
-  position: relative; width: 3.6em; height: 3.6em; border-radius: 50%; background: radial-gradient(#2a2f36, #14171c);
+  position: relative; width: 3.2em; height: 3.2em; border-radius: 50%; background: radial-gradient(#2a2f36, #14171c);
   box-shadow: inset 0 0 0 3px #d9963a, 0 .2em .6em #000a; font-size: 1.25em; line-height: 1; touch-action: none;
 }
 #u button:active { filter: brightness(1.4); transform: scale(.94); }
-#up { grid-column: span 2; justify-self: center; width: 4.6em; height: 4.6em; font-size: 1.4em;
+#up { grid-column: span 3; justify-self: center; width: 4.2em; height: 4.2em; font-size: 1.4em;
   background: conic-gradient(#f6d9a8 calc(var(--c, 1) * 360deg), #0000 0) border-box, radial-gradient(#3a4f7a, #14171c);
   box-shadow: 0 0 1.2em #8ab8ff88; }
 #up::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: radial-gradient(#3a4f7a, #14171c); z-index: -1; }
@@ -156,7 +160,7 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
       <p id=q class=q><span>Dettaglio</span><button>Basso</button><button>Medio</button><button>Alto</button></p>
       <p id=t class=q><span>Ora</span><button>Alba</button><button>Giorno</button><button>Tramonto</button><button>Notte</button></p>
       <p class="q events"><span>Eventi</span><span id=e><button>Tempesta</button><button>Drago</button><button>Battaglia</button><button>Ombre</button></span><button id=albumButton aria-controls=album aria-expanded=false title="Album (B)" hidden>Album</button><button id=mapButton aria-pressed=false title="Mappa (N)">Mappa</button></p>
-      <p class=q><span>Ponte</span><button id=po>Vai verso Virginia Bay</button><button id=sn style=display:none>Riparti dal viale</button></p>
+      <p class=q><span>Ponte</span><button id=po>Vai verso Virginia Bay</button><button id=sn style=display:none>Riparti dal viale</button><button id=svb>Salva partita</button></p>
     </div>
   </div>
   <div id=r>
@@ -170,6 +174,9 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
       <span><b>R</b>Cavalca Gattaglia</span>
       <span><b>X</b>Armatura di Gattaglia</span>
       <span><b>Q</b>Gattaglia in piedi</span>
+      <span><b>J</b>Affondo</span>
+      <span><b>L</b>Giravolta</span>
+      <span><b>Tasto destro</b>Parata</span>
       <span><b>E</b>Parla con chi è vicino</span>
       <span><b>N</b>Mappa</span>
       <span><b>B</b>Album</span>
@@ -195,7 +202,7 @@ svg { width: 1.5em; height: 1.5em; fill: currentColor; }
   </div>
 </div>
 <button id=o aria-label=Menu>≡</button>
-<div id=u><button id=up aria-label="Spada del Tuono">⚡</button><button id=us aria-label=Colpo>⚔️</button><button id=uj aria-label=Salto>⤒</button><button id=ur aria-label="Cavalca Gattaglia">🐯</button><button id=ua aria-label="Armatura di Gattaglia">🛡</button><button id=ud aria-label="Cavalca il drago">🐉</button><button id=uq aria-label="Gattaglia in piedi e ruggito">🐾</button><button id=um aria-label="Mappa e viaggio rapido">🗺️</button><button id=uf aria-label="Eroe o volo" style="grid-column: span 2; justify-self: center">🦅</button></div>
+<div id=svn></div><canvas id=miniMap width=360 height=360 aria-hidden=true></canvas><div id=u><button id=up aria-label="Spada del Tuono">⚡</button><button id=us aria-label=Colpo>⚔️</button><button id=uj aria-label=Salto>⤒</button><button id=ut aria-label="Affondo">🗡️</button><button id=uw aria-label="Giravolta">🌀</button><button id=ug aria-label="Parata (tieni premuto)">✋</button><button id=ur aria-label="Cavalca Gattaglia">🐯</button><button id=ua aria-label="Armatura di Gattaglia">🛡</button><button id=ud aria-label="Cavalca il drago">🐉</button><button id=uq aria-label="Gattaglia in piedi e ruggito">🐾</button><button id=um aria-label="Mappa e viaggio rapido">🗺️</button><button id=usv aria-label="Salva la partita">💾</button><button id=uf aria-label="Eroe o volo">🦅</button></div>
 <i id=uk></i>
 <p id=y></p>
 <p id=hp></p>

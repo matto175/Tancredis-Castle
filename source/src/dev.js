@@ -51,7 +51,7 @@
   };
   // the hero walked by script: { n frames, mf, mr, run, jumpAt: [frames], yaw (camera) } -> his track every 30 frames
   // shadow soldiers placed by hand: [{ x, z, st, t, ph }] relative to the hero (st as in foes.js); returns hearts and count
-  window.__foes = (arr, hearts) => { arr.forEach((o, i) => { const f = FOES.list[i]; Object.assign(f, { st: o.st ?? 2, x: HERO.x + o.x, z: HERO.z + o.z, t: o.t ?? 0, ph: o.ph ?? 0, hp: 2, hit: o.hit ?? 0 }); f.y = heroFloor(f.x, f.z, HERO.y + 2); f.yaw = atan2(HERO.x - f.x, -(HERO.z - f.z)); }); if (hearts !== undefined) FOES.hearts = hearts; FOES.beaten = 7; FOES.on = 1; foesHud(); return [FOES.hearts, FOES.beaten]; };
+  window.__foes = (arr, hearts) => { arr.forEach((o, i) => { const f = FOES.list[i]; Object.assign(f, { st: o.st ?? 2, x: HERO.x + o.x, z: HERO.z + o.z, t: o.t ?? 0, ph: o.ph ?? 0, hp: 2, hit: o.hit ?? 0, blk: o.blk ?? 0, stun: o.stun ?? 0, heavy: o.heavy ?? 0 }); f.y = heroFloor(f.x, f.z, HERO.y + 2); f.yaw = atan2(HERO.x - f.x, -(HERO.z - f.z)); }); if (hearts !== undefined) FOES.hearts = hearts; FOES.beaten = 7; FOES.on = 1; foesHud(); return [FOES.hearts, FOES.beaten]; };
   // the shadows' game run by script for n frames, the hero swinging every `swing` frames: [hearts, beaten, alive, daze]
   window.__foeSim = (n, swing) => { heroPlace(0, 236, 0); HERO.on = 1; foesOn(1); const out = [];
     for (let i = 0; i < n; i++) { F[TIME] += 1 / 60; if (swing && i % swing === 0) HERO.swingQ = 1; const fo = FOES.list.find((f) => f.st === 2 || f.st === 3); if (fo) HERO.camYaw = atan2(fo.x - HERO.x, -(fo.z - HERO.z)); heroStep(1 / 60, F[TIME], 0, 0, 0, 0, 0); HERO.yaw = HERO.camYaw; foesStep(1 / 60, F[TIME]); if (i % 300 === 0) out.push([FOES.hearts, FOES.beaten, FOES.list.filter((f) => f.st).length, FOES.daze]); }
@@ -83,7 +83,7 @@
     } else {
       if (o.pose !== undefined) lookAt(...POSES[o.pose]); else if (o.cam) lookAt(...o.cam);
       // the hero: { x, z, yaw, camYaw, camPitch, walk (m/s), swing (0-1), power (seconds into it), air } placed, the camera behind him
-      if (o.hero) { const h = o.hero; heroPlace(h.x, h.z, h.yaw || 0); HERO.on = 1; HERO.camYaw = h.camYaw ?? h.yaw ?? 0; HERO.camPitch = h.camPitch ?? -0.12; HERO.camD = h.camD || 6; HERO.pT = h.power === undefined ? -1e9 : F[TIME] + n * dt - h.power; HERO.swing = h.swing ?? -1; HERO.wave = h.wave ?? -1; }
+      if (o.hero) { const h = o.hero; heroPlace(h.x, h.z, h.yaw || 0); HERO.on = 1; HERO.camYaw = h.camYaw ?? h.yaw ?? 0; HERO.camPitch = h.camPitch ?? -0.12; HERO.camD = h.camD || 6; HERO.pT = h.power === undefined ? -1e9 : F[TIME] + n * dt - h.power; HERO.swing = h.swing ?? -1; HERO.wave = h.wave ?? -1; HERO.move = h.move ?? 0; HERO.guard = h.guard ?? 0; HERO.guardOn = h.guard ? 1 : 0; HERO.sparkT = h.spark ?? -1; }
       if (o.foes) window.__foes(o.foes, o.hearts);
       // Gattaglia: { x, z (from the hero), yaw, ride, arm, sit, look, sp (0-1, her trot), air }
       const gt = o.gat; if (gt) { GAT.met = 1; GAT.arm = gt.arm ? 1 : 0; HERO.ride = gt.ride ? 1 : 0; if (gt.ride) gatPlace(HERO.x, HERO.z, HERO.yaw); else gatPlace(HERO.x + (gt.x || 0), HERO.z + (gt.z || 0), gt.yaw ?? 0); }

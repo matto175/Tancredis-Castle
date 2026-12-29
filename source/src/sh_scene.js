@@ -221,12 +221,19 @@ fn heroAt(lp: vec3f, ln: vec3f, role: u32, part: u32) -> EvP {
     if (role == 1u) {
       // the swing: wind up over the head, cut down and forward, back to guard
       let w = H2.z;
-      if (w >= 0.) { ang = select(mix(-.3, -2.9, ss(0., .3, w)), select(mix(-2.9, .1, ss(.3, .5, w)), mix(.1, -.3, ss(.55, 1., w)), w > .5), w > .3); }
-      else { ang = mix(ang * .6 - .3, -2.95, up); }
+      let mv = u32(view.hero4.x + .5);
+      if (w >= 0. && (mv == 0u || mv == 3u)) { ang = select(mix(-.3, -2.9, ss(0., .3, w)), select(mix(-2.9, .1, ss(.3, .5, w)), mix(.1, -.3, ss(.55, 1., w)), w > .5), w > .3); }
+      else if (w >= 0. && mv == 1u) { ang = mix(mix(-.3, -.9, ss(0., .3, w)), -1.57, ss(.28, .4, w)); ang = mix(ang, -.3, ss(.6, 1., w)); }
+      else if (w >= 0. && mv == 2u) { ang = mix(-.3, -1.5, ss(0., .15, w)); ang = mix(ang, -.3, ss(.85, 1., w)); }
+      else { ang = mix(ang * .6 - .3, -2.95, up); ang = mix(ang, -1.75, view.hero4.y); }
     }
     p = sh + rotX(p - sh, ang); n = rotX(n, ang);
     // the swing also turns the arm across the body
-    if (role == 1u && H2.z >= 0.) { let tw = sin(PI * sat(H2.z * 1.6)) * .5; p = rotZ(p - sh, -tw * .3) + sh; }
+    if (role == 1u && H2.z >= 0. && (view.hero4.x < .5 || view.hero4.x > 2.5)) { let tw = sin(PI * sat(H2.z * 1.6)) * .5; p = rotZ(p - sh, -tw * .3) + sh; }
+    if (role == 1u && H2.z >= 0. && abs(view.hero4.x - 2.) < .5) { p = rotZ(p - sh, 1.2) + sh; n = rotZ(n, 1.2); }
+    // guard: the sword held across in front of him
+    if (role == 1u && H2.z < 0.) { let g = view.hero4.y; p = rotZ(p - sh, -1.1 * g) + sh; n = rotZ(n, -1.1 * g); }
+    if (role == 2u) { let g = view.hero4.y; p = sh + rotX(p - sh, -.9 * g); n = rotX(n, -.9 * g); }
   }
   if (role == 5u) {
     let ang = .1 + sp * 1.1 + air * .6 + .06 * sin(T * 6. + p.y * 4. + p.x * 3.) * (.3 + sp) + .3 * pw * (.5 + .5 * sin(T * 9. + p.x * 5.));
@@ -239,13 +246,21 @@ fn heroAt(lp: vec3f, ln: vec3f, role: u32, part: u32) -> EvP {
   }
   if (role == 7u) { let w = H3.w; let k = select(0., 1., w >= 0. && w < .7); let g = 1. + w * 14.; p = vec3f(p.x * g, p.y * (1. - w), p.z * g) * k; }
   if (role == 8u) { let k = select(0., 1., tr > .25 && tr < 1.) * step(.25, fract(T * 13.)); let b = vec3f(.31, 3.05, .05); p = b + (p - b) * k; }
+  if (role == 10u) {
+    // sparks where a blow lands: a burst ahead of him at blade height
+    let st2 = view.hero4.z; let fi = f32(part); let a2 = fi * 2.39996; let dir = normalize(vec3f(cos(a2) * .9, .6 + .5 * h11(fi * 3.7), sin(a2) * .5 + .4));
+    let k = select(0., 1., st2 >= 0.); p = (vec3f(.1, 1.25, 1.15) + dir * st2 * 6. - vec3f(0., st2 * st2 * 7., 0.) + (lp - vec3f(0., 1., 0.)) * (1. - st2 * 2.)) * k + vec3f(0., -1e4, 0.) * (1. - k);
+  }
   if (role == 9u) {
     // the blade's trail through a cut: a pale gold ribbon swept by the shoulder, the tail thinning out behind the blade
     let w = H2.z; let pr = ss(.3, .5, w); let u = lp.x; let tl = sat((u - pr + .55) / .55);
-    let k = select(0., 1., w > .3 && w < .66 && u <= pr && u >= pr - .55) * (1. - ss(.52, .66, w));
+    let k = select(0., 1., w > .3 && w < .66 && u <= pr && u >= pr - .55 && (view.hero4.x < .5 || view.hero4.x > 2.5)) * (1. - ss(.52, .66, w));
     let sh = vec3f(.25, 1.47, 0.); let d0 = normalize(vec3f(.07, -.55, 1.1)) * mix(1.3 - .55 * tl, 1.32, lp.y);
     p = sh + rotX(d0, mix(-2.9, .1, u)) * k; n = vec3f(1., 0., 0.);
   }
+  // the lunge of a thrust; the whirl turns all of him round once
+  if (H2.z >= 0. && abs(view.hero4.x - 1.) < .5) { p.z += .3 * sin(PI * sat(H2.z * 1.5)); }
+  if (H2.z >= 0. && abs(view.hero4.x - 2.) < .5 && role != 10u) { let a3 = 6.2832 * ss(.1, .9, H2.z); p = rotY(p, -a3); n = rotY(n, -a3); }
   // he grows when transformed, bobs as he walks
   let s = (1. + .3 * pw) * (1. + .3 * view.drg[1].z); p *= s; p.y += select(abs(sin(H2.x)) * .05 * sp * (1. - air), .17 + abs(sin(view.cat[1].x * 2.)) * .04 * sp, rd > .5);
   let c = cos(H.w); let sn = sin(H.w); let rt = vec3f(c, 0., sn); let fw = vec3f(sn, 0., -c);
@@ -305,14 +320,16 @@ fn foeAt(lp: vec3f, ln: vec3f, role: u32, part: u32, id: u32) -> EvP {
   let F0 = view.foe[id * 2u]; let F1 = view.foe[id * 2u + 1u];
   if (F1.w < -1.5) { return EvP(vec3f(0., -1e5, 0.), ln); }
   let T = view.cam.w; var p = lp; var n = ln; let rs = min(select(F1.y, F1.y - 10., F1.y > 5.), 1.);
-  let sw = sin(F1.x); let atk = F1.z; let van = F1.w;
+  let sw = sin(F1.x); let van = F1.w; let hv = F1.z >= 2.; let atk = select(F1.z, F1.z - 2., hv);
+  let blk = select(0., clamp(-1. - F1.z, 0., 1.), F1.z < 0. && F1.z > -2.5); let stun = F1.z < -2.5;
   if (role == 3u || role == 4u) { let s = select(-1., 1., role == 3u); let hip = vec3f(s * .13, 1., 0.); let a = s * sw * .55; p = hip + rotX(p - hip, a); n = rotX(n, a); }
   if (role == 1u) {
     let sh = vec3f(.28, 1.52, 0.); var a = -.25 - sw * .3;
     if (atk >= 0.) { a = select(mix(-.25, -2.8, ss(0., .55, atk)), mix(-2.8, .35, ss(.6, .68, atk)), atk > .6); a = select(a, mix(.35, -.25, ss(.75, 1., atk)), atk > .75); }
+    if (stun) { a = .6 + .2 * sin(T * 9.); }
     p = sh + rotX(p - sh, a); n = rotX(n, a);
   }
-  if (role == 2u) { let sh = vec3f(-.28, 1.52, 0.); let a = -.9 + sw * .15; p = sh + rotX(p - sh, a); n = rotX(n, a); }
+  if (role == 2u) { let sh = vec3f(-.28, 1.52, 0.); let a = mix(-.9 + sw * .15, -1.75, blk); p = sh + rotX(p - sh, a); n = rotX(n, a); let b = .55 * blk; p = sh + rotY(p - sh, -b); n = rotY(n, -b); }
   if (role == 6u) {
     let fi = f32(part); let ag = T * 1.7 + fi * 1.05; let r = .22 + .1 * sin(T * 2. + fi);
     p = vec3f(cos(ag) * r, .15 + .25 * fract(T * .6 + fi * .17), sin(ag) * r) + (lp - vec3f(0., .3, 0.)) * (.7 + .5 * sin(T * 3. + fi));
@@ -321,7 +338,10 @@ fn foeAt(lp: vec3f, ln: vec3f, role: u32, part: u32, id: u32) -> EvP {
   // rising out of the ground; vanishing: the body shrinks into the puff
   var s = 1.; if (van >= 0. && role != 6u) { s = max(1. - van * 1.6, 0.); }
   if (role == 6u && van >= 0.) { s = 1. + van * 1.5; }
-  p = p * s; p.y -= (1. - rs) * 2.1;
+  // a heavy blow: he hunches and leans into the charge; reeling: he totters back
+  if (hv && atk >= 0.) { let k = ss(0., .5, atk) * (1. - ss(.8, 1., atk)); let hp2 = vec3f(0., 1., 0.); p = hp2 + rotX(p - hp2, .35 * k); n = rotX(n, .35 * k); }
+  if (stun) { let hp2 = vec3f(0., .1, 0.); let k = -.25 + .12 * sin(T * 7.); p = hp2 + rotX(p - hp2, k); n = rotX(n, k); p = rotY(p, .3 * sin(T * 5.)); }
+  p = p * s * select(1., 1.12, hv && atk >= 0.); p.y -= (1. - rs) * 2.1;
   p.y += abs(sin(F1.x)) * .04;
   let c = cos(F0.w); let sn = sin(F0.w); let rt = vec3f(c, 0., sn); let fw = vec3f(sn, 0., -c);
   return EvP(F0.xyz + rt * p.x + vec3f(0., p.y, 0.) + fw * p.z, normalize(rt * n.x + vec3f(0., n.y, 0.) + fw * n.z));
