@@ -584,13 +584,14 @@ function frame(now) {
   let x, y, z;
   if (HERO.on) {
     // the hero (hero.js): keys or the on-screen stick move him, the mouse or a finger turns the camera
-    const mfk = clamp(kf - kb - JOY[1], -1, 1), mrk = clamp(kr - kl + JOY[0], -1, 1), rk = ks || hypot(JOY[0], JOY[1]) > 0.85;
+    const mfk = clamp(kf - kb - JOY[1] - DPAD[1], -1, 1), mrk = clamp(kr - kl + JOY[0] + DPAD[0], -1, 1), rk = ks || hypot(JOY[0], JOY[1]) > 0.85;
     const c = DRG.on ? drgStep(dt, F[TIME], dyw, dpt, mfk, mrk, rk) : heroStep(dt, F[TIME], dyw, dpt, mfk, mrk, rk);
     if (typeof albumUiTick === 'function') albumUiTick(dt);
     typeof corsaUiTick === 'function' && corsaUiTick(dt);
-    foesStep(dt, F[TIME]); gatStep(dt, F[TIME]); gatHud(); panStep(dt, F[TIME]); piecesStep(); parlaTick(dt); c[4] -= 0.17 * TK.view; // talking (parla.js): the view a little lower, above the panel
+    foesStep(dt, F[TIME]); gatStep(dt, F[TIME]); gatHud(); panStep(dt, F[TIME]); piecesStep(); window.guidaTick?.(dt, F[TIME]); parlaTick(dt); c[4] -= 0.17 * TK.view; // talking (parla.js): the view a little lower, above the panel
     F[CX] = x = c[0]; F[CY] = y = c[1]; F[CZ] = z = c[2]; F[YAW] = c[3]; F[PIT] = c[4]; F[VX] = F[VY] = F[VZ] = 0;
   } else {
+    window.guidaTick?.(dt, F[TIME]);
     parlaTick(dt); // in flight nobody is near: closes the talk and hides its button
     // one finger flies forward, a second flies fast
     const sp = (ks || tN > 1 ? 100 : 12.5) * spd, k = 1 - exp(-dt * 5), mf = kf - kb + (tN > 0 ? 1 : 0), mr = kr - kl, mu = ku - kd, cp = cos(pitch), sy = sin(yaw), cw = cos(yaw);

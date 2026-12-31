@@ -108,6 +108,7 @@ function heroU(t) {
 }
 // the shout: big gold letters for a moment, and read aloud (Italian voice) unless the sound is off
 let sayT = 0;
+const DPAD = new Float32Array(2); // the on-screen arrows (guida.js), added to the stick in main.js
 function heroSay(s) {
   const e = $('y'); if (e) { e.textContent = s; e.className = 'on'; clearTimeout(sayT); sayT = setTimeout(() => { e.className = ''; }, 2600); }
   try { if (!AUTO && !(localStorage.atlantisMute === '1') && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(s); u.lang = 'it-IT'; u.rate = 1.05; u.pitch = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } } catch {}

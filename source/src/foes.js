@@ -4,7 +4,7 @@
 // Five hearts; at none he is dazed and gets up again where he started, hearts full. State in FOES; foesStep() runs
 // after heroStep(); foesU() fills View.foe (two vec4 each, read by foeAt() in sh_scene.js).
 const NFOE = 12, FOE_U = new Float32Array(NFOE * 8);
-const FOES = { on: 0, max: 4, next: 0, beaten: 0, hearts: 5, daze: -1, hurtT: -1e9, list: [], keep: null };
+const FOES = { on: 0, soft: 0, max: 4, next: 0, beaten: 0, hearts: 5, daze: -1, hurtT: -1e9, list: [], keep: null };
 for (let i = 0; i < NFOE; i++) FOES.list.push({ st: 0, x: 0, y: 0, z: 0, yaw: 0, ph: 0, hp: 2, t: 0, atk: -1, hit: 0, blk: 0, stun: 0, heavy: 0 });
 // warriors' tricks: a soldier may raise his shield against a cut (blk; a thrust or a whirl gets through), strikes a
 // heavy charging blow now and then (heavy), and is stunned for a moment when his blow meets the hero's guard (stun),
@@ -13,7 +13,7 @@ for (let i = 0; i < NFOE; i++) FOES.list.push({ st: 0, x: 0, y: 0, z: 0, yaw: 0,
 const FOE_NO = (x, z) => abs(x) < 13 && z > 590 && z < 685; // the bridge to Virginia (ponte.js) stays clear
 function foesOn(on, max = 3) {
   FOES.on = on ? 1 : 0; FOES.max = max; FOES.next = 0;
-  if (on) { FOES.hearts = 5; heroSay('Arrivano le ombre di Lord Vipero!'); evSound('V'); }
+  if (on) { FOES.hearts = 5; if (!FOES.soft) heroSay('Arrivano le ombre di Lord Vipero!'); evSound('V'); }
   else for (const f of FOES.list) if (f.st && f.st < 4) { f.st = 4; f.t = 0; }
   foesHud();
 }
@@ -23,7 +23,7 @@ function foeSpawn(t) {
     const a = Math.random() * TAU, d = 14 + Math.random() * 12, x = HERO.x + cos(a) * d, z = HERO.z + sin(a) * d;
     if (FOE_NO(x, z)) continue;
     const y = heroFloor(x, z, HERO.y + 2); if (y < -1e8 || abs(y - HERO.y) > 4) continue;
-    Object.assign(f, { st: 1, x, y, z, yaw: atan2(HERO.x - x, -(HERO.z - z)), ph: Math.random() * 6, hp: 3, t: 0, atk: -1, hit: 0, blk: 0, stun: 0, heavy: 0 });
+    Object.assign(f, { st: 1, x, y, z, yaw: atan2(HERO.x - x, -(HERO.z - z)), ph: Math.random() * 6, hp: FOES.soft ? 1 : 3, t: 0, atk: -1, hit: 0, blk: 0, stun: 0, heavy: 0 });
     evSound('Y'); return;
   }
 }
@@ -38,12 +38,12 @@ function foesBlow(pw, wave, move = 0) {
     const dx = f.x - HERO.x, dz = f.z - HERO.z, d = hypot(dx, dz), cosA = (dx * fx + dz * fz) / (d + 1e-3);
     if (d > reach || (!wave && move !== 2 && cosA < (move === 1 ? 0.7 : 0.2)) || abs(f.y - HERO.y) > 2.5) continue;
     // a raised shield stops a plain cut (not the Sword of Thunder's)
-    if (f.blk > 0 && move === 0 && !wave && pw < 0.5) { evSound('H'); f.blk = 0.35; HERO.vx -= fx * 3; HERO.vz -= fz * 3; if (foeParryMsg++ % 4 === 0) heroSay('Parato! Prova un affondo (J) o una giravolta (L)'); n++; continue; }
+    if (!FOES.soft && f.blk > 0 && move === 0 && !wave && pw < 0.5) { evSound('H'); f.blk = 0.35; HERO.vx -= fx * 3; HERO.vz -= fz * 3; if (foeParryMsg++ % 4 === 0) heroSay('Parato! Prova un affondo (J) o una giravolta (L)'); n++; continue; }
     let dmg = wave || pw > 0.5 || move === 1 || move === 3 ? 2 : 1; if (f.stun > 0) dmg *= 2;
     f.hp -= dmg; f.hit = 0.25; f.blk = 0; if (!(f.st === 3 && f.heavy)) { f.st = 2; f.t = 0; } n++;
     // pushed back
     const k = (wave ? 3 : 1.4) / (d + 1e-3); f.x += dx * k; f.z += dz * k;
-    if (f.hp <= 0) { f.st = 4; f.t = 0; FOES.beaten++; evSound('Z'); if (FOES.keep) FOES.keep(f);
+    if (f.hp <= 0) { f.st = 4; f.t = 0; FOES.beaten++; evSound('Z'); if (FOES.keep) FOES.keep(f); if (FOES.soft && typeof SFIDA_FRASI !== 'undefined') heroSay(SFIDA_FRASI[FOES.beaten % SFIDA_FRASI.length]);
       if (typeof albumUiEvent === 'function') albumUiEvent('ombra', { potere: wave || pw > 0.5 });
     } else evSound('H');
   }
@@ -63,7 +63,7 @@ function foesStep(dt, t) {
     if (d > 70) { f.st = 0; continue; } // left far behind: gone
     if (f.stun > 0) continue; // reeling after a parried blow
     // seeing the hero wind up a cut, a soldier close by may raise his shield
-    if (f.st === 2 && d < 3.5 && HERO.swing >= 0 && HERO.swing < 0.3 && HERO.move === 0 && f.blk <= 0 && !f.tried) { f.tried = 1; if (Math.random() < 0.4) f.blk = 0.7; }
+    if (!FOES.soft && f.st === 2 && d < 3.5 && HERO.swing >= 0 && HERO.swing < 0.3 && HERO.move === 0 && f.blk <= 0 && !f.tried) { f.tried = 1; if (Math.random() < 0.4) f.blk = 0.7; }
     if (HERO.swing < 0) f.tried = 0;
     let a = atan2(dx, -dz) - f.yaw; a -= round(a / TAU) * TAU; f.yaw += a * (1 - exp(-dt * 6));
     if (f.st === 2) {
@@ -71,7 +71,7 @@ function foesStep(dt, t) {
         const s = 2.3 * dt, nx = f.x + dx / d * s, nz = f.z + dz / d * s, y = heroFloor(nx, nz, f.y);
         if (y > -1e8 && y - f.y < 1 && !FOE_NO(nx, nz)) { f.x = nx; f.z = nz; f.y = y; f.ph += s * 4.2; }
         else { const sx = f.x - dz / d * s, sz = f.z + dx / d * s, y2 = heroFloor(sx, sz, f.y); if (y2 > -1e8 && y2 - f.y < 1) { f.x = sx; f.z = sz; f.y = y2; f.ph += s * 4.2; } }
-      } else if (d <= (f.heavy ? 3.4 : 1.9) && f.t > 0.6 && FOES.daze < 0 && f.blk <= 0) { f.st = 3; f.t = 0; f.heavy = Math.random() < 0.3 ? 1 : 0; if (f.heavy) evSound('V'); }
+      } else if (d <= (f.heavy ? 3.4 : 1.9) && f.t > 0.6 && FOES.daze < 0 && f.blk <= 0) { f.st = 3; f.t = 0; f.heavy = !FOES.soft && Math.random() < 0.3 ? 1 : 0; if (f.heavy) evSound('V'); }
     } else if (f.st === 3) {
       // wind up 0.7 s, strike at 0.85 s, back at 1.3 s; a heavy blow winds up longer and charges in
       const hitT = f.heavy ? 1.15 : 0.85;
@@ -83,8 +83,8 @@ function foesStep(dt, t) {
           if (foeGuardMsg++ % 3 === 0) heroSay('Parata! Ora colpisci: fa doppio danno');
         } else if (d < 2.3 && abs(HERO.y - f.y) < 1.5 && t - FOES.hurtT > 1) {
           FOES.hurtT = t; evSound('O');
-          const pw = heroPower(t); if (pw < 0.5) FOES.hearts -= f.heavy ? 2 : 1; FOES.hearts = max(FOES.hearts, 0); // transformed, the gold armour takes the blow
-          const kb = f.heavy ? 14 : 9; HERO.vx += dx / d * kb; HERO.vz += dz / d * kb; HERO.shake = 0.25; HERO.vy = 4; HERO.ground = 0;
+          const pw = heroPower(t); if (pw < 0.5 && !FOES.soft) FOES.hearts -= f.heavy ? 2 : 1; FOES.hearts = max(FOES.hearts, 0); // transformed, the gold armour takes the blow
+          const kb = FOES.soft ? 4 : f.heavy ? 14 : 9; HERO.vx += dx / d * kb; HERO.vz += dz / d * kb; HERO.shake = 0.25; HERO.vy = 4; HERO.ground = 0;
           if (FOES.hearts <= 0) { FOES.daze = 0; heroSay('Che botta! Si riparte...'); }
           foesHud();
         }

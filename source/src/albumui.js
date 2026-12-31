@@ -4,6 +4,7 @@ function albumUiOpen() { albumUI?.show(true); }
 function albumUiClose() { albumUI?.show(false); }
 function albumUiEvent(nome, dati) { albumUI?.event(nome, dati); }
 function albumUiTick(dt) { albumUI?.tick(dt); }
+function albumStato() { return albumUI?.stato(); }
 
 function albumUiInit({ root, data, store, say, sound }) {
   const album = albumCreate(data, store);
@@ -205,7 +206,7 @@ function albumUiInit({ root, data, store, say, sound }) {
   root.append(host);
   window.addEventListener('keydown', keydown, true);
   if (button) { button.hidden = false; button.onclick = albumUiOpen; }
-  albumUI = { show, event, tick, destroy() {
+  albumUI = { show, event, tick, stato: () => album.stato(), destroy() {
     window.removeEventListener('keydown', keydown, true);
     host.remove();
   } };

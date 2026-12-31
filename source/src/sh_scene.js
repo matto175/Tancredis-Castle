@@ -725,10 +725,11 @@ const FLOWERS = array<vec3f, 8>(vec3f(.52, .08, .24), vec3f(.8, .36, .5), vec3f(
     }
     // Gattaglia: dark brown stripes over the honey fur; her armour polished bronze
     if (abs(i.tint.a * 255. - 248.) < .5) {
-      if (k == 23u || k == 24u) { o.rough = .5; o.alb = PAL[k] + vec3f(.008, .008, .014) * A.r; if (view.cat[4].z > .5) { o.alb = vec3f(.8, .75, .9); } }
-      if (k == 21u) { let q = i.lp; let b = sin(q.z * 17. + sin(q.y * 8. + q.x * 3.) * 1.3 + abs(q.x) * 4.); o.alb = mix(o.alb, vec3f(.07, .035, .015), ss(.72, .86, b) * ss(.45, .62, q.y + abs(q.x) * .6 - select(0., .5, q.z > .9))); o.rough = .8; }
+      if (k == 23u || k == 24u) { o.rough = .42; o.alb = select(vec3f(.17, .08, .26), vec3f(.1, .035, .16), k == 23u) * (.85 + .3 * A.r); if (view.cat[4].z > .5) { o.alb = vec3f(.8, .75, .9); } }
+      if (k == 21u) { let q = i.lp; let b = sin(q.z * 17. + sin(q.y * 8. + q.x * 3.) * 1.3 + abs(q.x) * 4.); o.alb = vec3f(.36, .56, .42) * (.85 + .3 * A.r); o.alb = mix(o.alb, vec3f(.025, .07, .15), ss(.72, .86, b) * ss(.45, .62, q.y + abs(q.x) * .6 - select(0., .5, q.z > .9))); o.rough = .8; }
       if (k == 7u) { o.metal = 1.; o.rough = .35; o.alb = vec3f(.72, .45, .17); }
       if (k == 14u) { o.rough = .45; o.metal = .3; }
+      if (k == 11u) { o.metal = 1.; o.rough = .28; o.alb = vec3f(.86, .88, .92); } // her silver mask
       // her transformation: a bronze and sky-blue shimmer running along her from the tail to the head
       let gl = view.cat2.z; if (gl > 0. && k != 23u && k != 24u) { let w = .5 + .5 * sin(i.lp.z * 9. - view.cam.w * 14.); o.alb = mix(o.alb, mix(vec3f(1., .72, .3), vec3f(.45, .8, 1.), w), gl * .85); }
     }

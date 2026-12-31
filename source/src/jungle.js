@@ -38,6 +38,7 @@ function panHud() { foesHud(); }
 function panStep(dt, t) {
   const P = PAN, H = HERO, inside = H.on && JY && inJungle(H.x, H.z);
   P.t += dt; P.hit = max(0, P.hit - dt);
+  if (P.st === 6) { P.sp = 0; return; } // hiding for the game of hide and seek (guida.js)
   if (!P.st) {
     P.inT = inside ? P.inT + dt : 0;
     if (P.inT > 5 && t - P.away > 40) {

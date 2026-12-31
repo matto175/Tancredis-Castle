@@ -255,10 +255,10 @@ function meshShade() {
 }
 function placeFoes(type, put) { const t = type([meshShade()], K.SOLID, 1e9, 1e9, 1e9, 0, ALWAYS | NO_BAKE | NO_MIRROR); for (let i = 0; i < 12; i++) put(t, 0, -1e4, 0, 1, Q0, rgb(i / 255, 1, 1, 247 / 255)); }
 
-// Gattaglia (tiger.js), 2.5 m nose to rump, 1.08 m at the back, feet at 0, facing +z. Honey fur (21, striped by the
+// Gattaglia (tiger.js), 2.5 m nose to rump, 1.08 m at the back, feet at 0, facing +z. Jade fur (21, navy stripes by the
 // shader), cream belly, muzzle and paws (22). Roles: 0 body, 1/2 right/left front leg, 3/4 right/left back leg, 5 tail
 // (part = segment), 6 head. Part 15 on any role is her armour (bronze 7 and blue 14), shown only when she wears it.
-// pan: Graffiombra instead (jungle.js): black all over (23, 24), ember-red eyes, a spiked collar of dark bronze, no armour,
+// pan: Graffiombra instead (jungle.js): dark plum all over (23, 24), ember-red eyes, a spiked collar of dark bronze, no armour,
 // a longer tail; the shader makes her leaner
 function meshTiger(pan = false) {
   const mb = new MB(1 << 13), FUR = pan ? 23 : 21, CREAM = pan ? 24 : 22, AR = 15;
@@ -272,7 +272,11 @@ function meshTiger(pan = false) {
   evMat(mb, M.PAINT, CREAM, 6); ell(mb, 0, 0.97, 1.28, 0.12, 0.09, 0.11, 10); for (const s of [1, -1]) ell(mb, s * 0.15, 0.98, 1.17, 0.09, 0.08, 0.08, 8);
   evMat(mb, M.PAINT, 8, 6); ell(mb, 0, 1.015, 1.385, 0.04, 0.028, 0.025, 8);
   if (pan) { evMat(mb, M.FIRE, 6, 6); for (const s of [1, -1]) ell(mb, s * 0.085, 1.1, 1.29, 0.036, 0.022, 0.02, 8); }
-  else { evMat(mb, M.PAINT, 7, 6); for (const s of [1, -1]) ell(mb, s * 0.085, 1.1, 1.285, 0.032, 0.026, 0.02, 8);
+  else {
+    // her own mask: a silver band round the eyes, swept back at the sides, with a small sky-blue star on the brow
+    evMat(mb, M.PAINT, 11, 6); ell(mb, 0, 1.115, 1.215, 0.205, 0.062, 0.072, 14); for (const s of [1, -1]) mb.tube([[s * 0.17, 1.13, 1.2, 0.03], [s * 0.23, 1.17, 1.1, 0.008]], 6);
+    evMat(mb, M.FIRE, 5, 6); ell(mb, 0, 1.2, 1.235, 0.026, 0.026, 0.016, 6);
+    evMat(mb, M.PAINT, 7, 6); for (const s of [1, -1]) ell(mb, s * 0.085, 1.1, 1.285, 0.032, 0.026, 0.02, 8);
     evMat(mb, M.PAINT, 8, 6); for (const s of [1, -1]) ell(mb, s * 0.09, 1.1, 1.302, 0.012, 0.02, 0.008, 6); }
   // legs and paws
   for (const s of [1, -1]) {

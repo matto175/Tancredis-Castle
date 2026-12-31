@@ -12,7 +12,7 @@
     {
       "id": "gattaglia", "evento": "gattaglia", "conta": "secondi", "totale": 30,
       "titolo": "La tigre Gattaglia",
-      "racconto": "Sul viale del castello aspetta Gattaglia, una tigre color miele, giocherellona e curiosissima: annusa tutto e tutti! Fatti annusare, salile in groppa e corri con lei.",
+      "racconto": "Sul viale del castello aspetta Gattaglia, una tigre verde giada con la mascherina d'argento, giocherellona e curiosissima: annusa tutto e tutti! Fatti annusare, salile in groppa e corri con lei.",
       "obiettivo": "Cavalca Gattaglia per 30 secondi (tasto R).",
       "gemma": { "nome": "Gemma del Coraggio", "colore": "#ff9a2e" },
       "frase_vittoria": "Evviva! Gattaglia fa le fusa: adesso tu e lei siete una squadra!"
@@ -28,7 +28,7 @@
     {
       "id": "graffiombra", "evento": "graffiombra", "conta": "volte", "totale": 1,
       "titolo": "Graffiombra nella giungla",
-      "racconto": "Nella Giungla di Smeraldo si nasconde Graffiombra, la pantera nera di Lord Vipero, veloce come il vento. Ha gli occhi rossi come la brace e sorveglia il tempio. Falla scappare!",
+      "racconto": "Nella Giungla di Smeraldo si nasconde Graffiombra, la pantera viola scuro di Lord Vipero, veloce come il vento. Ha gli occhi rossi come la brace e sorveglia il tempio. Falla scappare!",
       "obiettivo": "Scaccia Graffiombra dalla giungla con la spada.",
       "gemma": { "nome": "Gemma della Giungla", "colore": "#3ccf6e" },
       "frase_vittoria": "Che agile! Graffiombra è corsa via tra gli alberi e il tempio è libero!"
