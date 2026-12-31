@@ -364,7 +364,7 @@ function meshTorch() {
   nocol(mb); mb.mat = 0;
   return mb.build();
 }
-const TORCHES = [], TL_U = new Float32Array(32);
+const TORCHES = [], TL_U = new Float32Array(32); let MAGIC_T = 0; // seconds of the gold light of a victory (guida.js)
 function placeTorches(type, put, gH) {
   const t = type([meshTorch()], K.SOLID, 1e9, 1e9, 1e9, 0, ALWAYS | NO_BAKE | NO_MIRROR);
   for (let z = 120; z <= 440; z += 32) for (const x of [-9, 9]) { if (z > 220 && z < 250) continue; const y = gH(x, z); put(t, x, y, z, 1.3, Q0, rgb(1, 1, 1, 250 / 255)); TORCHES.push([x, y + 3.5, z]); }
@@ -376,6 +376,7 @@ function torchLights(t) {
   const near = TORCHES.map((p) => [hypot(p[0] - cx, p[2] - cz), p]).sort((a, b) => a[0] - b[0]);
   let k = 0;
   if (HERO.on && heroPower(t) > 0.05) { TL_U.set([HERO.x, HERO.y + 1.6, HERO.z, -0.35 * heroPower(t)], 0); k = 1; }
+  if (MAGIC_T > 0 && HERO.on) { TL_U.set([HERO.x, HERO.y + 1.4, HERO.z, (0.6 + 0.4 * sin(t * 9)) * min(MAGIC_T, 1) * 1.0], k * 4); k++; }
   for (let i = 0; k < 8 && i < near.length; i++, k++) { const p = near[i][1], f = 1 + 0.18 * sin(t * 13 + p[2]) + 0.1 * sin(t * 29 + p[0]); TL_U.set([p[0], p[1], p[2], f], k * 4); }
   return TL_U;
 }

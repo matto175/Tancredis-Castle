@@ -146,6 +146,7 @@ function albumUiInit({ root, data, store, say, sound }) {
         const q = data.imprese.find((item) => item.id === n.id);
         if (n.progresso < n.totale && (q.conta !== 'secondi' || n.progresso % 10 === 0)) notice(cls, `${q.titolo} · ${n.progresso}/${n.totale}`, 1400);
       } else if (n.tipo === 'impresa') {
+        try { MAGIC_T = 2.5; HERO.sparkT = 0; } catch {} // the victory's magic in the game (events.js, guida.js)
         notice('album-toast', gem(n.gemma), 3000);
         say(n.frase);
         sound('Z');

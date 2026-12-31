@@ -61,7 +61,7 @@ function gParty() {
     s.style.left = innerWidth / 2 + 'px'; s.style.top = innerHeight * 0.4 + 'px'; s.style.setProperty('--dx', cos(a) * d + 'px'); s.style.setProperty('--dy', sin(a) * d + 'px');
     document.body.append(s); setTimeout(() => s.remove(), 1700);
   }
-  evSound('Z');
+  evSound('Z'); MAGIC_T = 2.5;
   if (typeof salvaOra === 'function') setTimeout(salvaOra, 2200);
 }
 
@@ -105,7 +105,7 @@ function nascondinoStep(dt) {
   const d = hypot(HERO.x - PAN.x, HERO.z - PAN.z);
   GIOCO.hint = d > 40 ? 'Acqua... è lontana' : d > 22 ? 'Fuochino!' : d > 10 ? 'Fuoco!' : 'Fuochissimo! È qui vicino!';
   if (d < 4.5) {
-    GIOCO.round++; PAN.st = 5; PAN.t = 0; evSound('J');
+    GIOCO.round++; PAN.st = 5; PAN.t = 0; evSound('J'); MAGIC_T = max(MAGIC_T, 1);
     if (GIOCO.round >= 3) {
       GIOCO.kind = ''; GIOCO.spot = null; GWON.nascondino++; gSave();
       heroSay('Graffiombra: mi hai trovata tre volte! Sei il re del nascondino!'); gParty();
@@ -145,6 +145,8 @@ function guidaStep(dt, t) {
   dpad.classList.toggle('on', HERO.on);
   guida.classList.toggle('on', on);
   if (!on) { gmark.classList.remove('on'); return; }
+  // a victory's magic: gold light round the hero and bursts of sparks from the sword
+  if (MAGIC_T > 0) { MAGIC_T -= dt; if ((MAGIC_T * 4 | 0) !== ((MAGIC_T + dt) * 4 | 0)) HERO.sparkT = 0; }
   if (GIOCO.kind === 'nascondino') nascondinoStep(dt);
   if (GIOCO.kind === 'sfida') {
     GIOCO.n = FOES.beaten - GIOCO.b0;
