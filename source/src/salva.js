@@ -18,6 +18,7 @@ function salva() {
   p.gat = [G.x, G.z, G.yaw].map(r); p.incontro = G.met ? 1 : 0; p.armatura = G.arm || G.tf >= 0 ? 1 : 0;
   p.ombre = FOES.beaten; p.pantera = PAN.beaten; p.tempesta = EV.stormOn ? 1 : 0;
   try { localStorage[SALVA_KEY] = JSON.stringify(p); salvaKo = false; } catch { salvaKo = true; }
+  if (!salvaKo) window.ptAuto?.(); // and into the named game being played (partite.js)
   salvaP = p; salvaMenu();
 }
 // saving on request (the 💾 button, the menu's Salva partita): the same as the automatic save, said out loud
