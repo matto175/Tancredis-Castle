@@ -569,7 +569,7 @@ function frame(now) {
   F[LAST] = now;
   let dt = dtr / 1000; if (dt > 0.1) dt = 0.1;
   if (DYN && !FPS && dtr < 1e3 && (dynT += dtr) > 0) { dynN++; if (dtr > dynMax) dynMax = dtr; if (dynT > (menu ? 400 : 1000)) tune(); }
-  F[TIME] += dt; F[DT] = dt; ponteFrame(F[TIME]);
+  F[TIME] += dt; F[DT] = dt; ponteFrame(F[TIME]); porteFrame();
   // touch: the finger's offset from where it went down steers like a joystick
   if (tId >= 0) {
     const tr = 4 / min(innerWidth, innerHeight); let jx = (tx - tx0) * tr, jy = (ty - ty0) * tr;
@@ -724,4 +724,5 @@ await say('Faccio entrare la luce…', 1);
 render(); await Q.onSubmittedWorkDone(); salvaInizio();
 setTimeout(() => { keep('atlantisLoad', ''); keep('atlantisLost', ''); }, 15e3); // the load counts as survived after 15 s
 if (!AUTO) { ui(true); requestAnimationFrame((t) => { F[LAST] = t; requestAnimationFrame(frame); }); } else { body.className = 'g'; window.__ready = true; }
+porteFine(); // back from the sea
 ponteFine(); // someone coming over the bridge starts on it, without the menu
