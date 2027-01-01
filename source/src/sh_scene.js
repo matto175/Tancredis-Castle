@@ -273,6 +273,13 @@ fn tigAt(lp: vec3f, ln: vec3f, role: u32, part: u32, id: u32) -> EvP {
   let C2 = select(vec4f(-1., 0., 0., 1.), view.cat2, id == 0u); // claw, standing, glow, armour grown (Gattaglia only)
   if (G3.w < .5 || (part == 15u && C2.w < .02 && id == 0u)) { return EvP(vec3f(0., -1e5, 0.), ln); }
   let T = view.cam.w; var p = lp; var n = ln; let sp = G2.y; let air = G3.y; let sit = G3.x * (1. - air);
+  // the Ali di Nuvola: only while flying (tiger.js adds 32 to the shown flag), beating slowly about the shoulders
+  if (role == 7u) {
+    if (id != 0u || ((u32(G3.w) >> 5u) & 1u) == 0u) { return EvP(vec3f(0., -1e5, 0.), ln); }
+    let sd = select(1., -1., part == 1u); let pv = vec3f(sd * .22, 1.02, .4); let a = sd * (.15 + .6 * sin(T * 4.2));
+    let c = cos(a); let s = sin(a); let q = p - pv;
+    p = pv + vec3f(q.x * c - q.y * s, q.x * s + q.y * c, q.z); n = vec3f(n.x * c - n.y * s, n.x * s + n.y * c, n.z);
+  }
   let a = min(sp * 2., 1.) * mix(.45, .8, sp) * (1. - air);
   if (role >= 1u && role <= 4u) {
     let front = role <= 2u; let pair = select(1., -1., role == 2u || role == 3u);

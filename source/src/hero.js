@@ -20,6 +20,10 @@ const HU4 = new Float32Array(4);
 const HU = new Float32Array(12);
 // the floor at (x, z) for someone standing at y: height, and whether it is water
 const heroFloor = (x, z, y) => { surfaceAt(x, z, y + 0.5); return COL[2] > 1.5 ? -1e9 : COL[0] - CLEAR; };
+// swimming: where heroFloor finds water, he (or Gattaglia) floats with the surface at his chest (d below it)
+const SWIM_D = 1.25;
+const moveFloor = (x, z, y, d = SWIM_D) => { const f = heroFloor(x, z, y); return f > -1e8 ? f : COL[2] > 1.5 ? WATER - d : -1e9; };
+let swimTold = 0;
 const heroPower = (t) => { const d = t - HERO.pT; return d >= 0 && d < POWER_T + 1 ? clamp(min((d - 0.6) / 0.4, (POWER_T + 1 - d) / 1), 0, 1) : 0; };
 // start the transformation (if rested)
 function heroRaise(t) {
@@ -42,7 +46,7 @@ function heroStep(dt, t, dyw, dpt, mf, mr, run) {
   // movement relative to the camera, eased; he turns to face where he goes
   let dx = sin(H.camYaw) * mf + cos(H.camYaw) * mr, dz = -cos(H.camYaw) * mf + sin(H.camYaw) * mr;
   const m = hypot(dx, dz); if (m > 1) { dx /= m; dz /= m; }
-  const top = (H.ride ? (run ? 14 : 6.5) : (run ? 7.5 : 3.4)) * (1 + 1.6 * pw) * (still ? 0 : 1), k = 1 - exp(-dt * (H.ground ? 10 : H.ride ? 0.8 : 2.5));
+  const top = (H.ride ? (run ? 14 : 6.5) : (run ? 7.5 : 3.4)) * (1 + 1.6 * pw) * (still ? 0 : 1) * (H.swim ? 0.5 : 1), k = 1 - exp(-dt * (H.ground ? 10 : H.ride ? 0.8 : 2.5));
   H.vx += (dx * top - H.vx) * k; H.vz += (dz * top - H.vz) * k;
   const sp = hypot(H.vx, H.vz);
   if (sp > 0.3) { let a = atan2(H.vx, -H.vz) - H.yaw; a -= round(a / TAU) * TAU; H.yaw += a * (1 - exp(-dt * 12)); }
@@ -52,11 +56,14 @@ function heroStep(dt, t, dyw, dpt, mf, mr, run) {
   H.vy -= GRAV * dt;
   // walls: a step higher than STEP (or water) stops him, one axis at a time
   let nx = H.x + H.vx * dt, nz = H.z + H.vz * dt;
-  const ok = (x, z) => { const f = heroFloor(x, z, H.y); return f > -1e8 && f - H.y <= (H.ride ? 1.3 : STEP); };
+  const sd = H.ride ? 0.75 : SWIM_D;
+  const ok = (x, z) => { const f = moveFloor(x, z, H.y, sd); return f > -1e8 && f - H.y <= (H.swim ? 3.2 : H.ride ? 1.3 : STEP); };
   if (!ok(nx, nz)) { if (ok(nx, H.z)) { nz = H.z; H.vz = 0; } else if (ok(H.x, nz)) { nx = H.x; H.vx = 0; } else { nx = H.x; nz = H.z; H.vx = H.vz = 0; } }
   const r = hypot(nx, nz); if (r > 5000) { nx *= 5000 / r; nz *= 5000 / r; }
   H.x = nx; H.z = nz;
-  const f = heroFloor(H.x, H.z, H.y);
+  const f0 = heroFloor(H.x, H.z, H.y), f = f0 > -1e8 ? f0 : COL[2] > 1.5 ? WATER - sd : -1e9, wet = f0 < -1e8 && f > -1e8 ? 1 : 0;
+  if (wet && !H.swim) { evSound('L'); if (swimTold++ % 4 === 0) heroSay(H.ride ? 'Gattaglia nuota! Vai verso la riva per uscire' : 'Splash! Tancredi nuota. Vai verso la riva per uscire'); }
+  H.swim = wet;
   H.y += H.vy * dt;
   if (H.y <= f) { if (!H.ground && H.vy < -14) evSound('L'); H.y = f; H.vy = 0; H.ground = 1; }
   else if (H.y > f + 0.25 || H.vy > 0) H.ground = 0;

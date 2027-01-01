@@ -11,14 +11,15 @@ const gSave = () => { try { localStorage.tcGiochi = JSON.stringify(GWON); } catc
 
 const gEl = (tag, id, html, css) => { const e = document.createElement(tag); if (id) e.id = id; if (html) e.innerHTML = html; if (css) e.style.cssText = css; return e; };
 const gStyle = gEl('style', '', `
-#dpad { --b:min(10.5vmin,78px); position:fixed; left:1.1em; bottom:1.1em; width:calc(var(--b) * 3.1); height:calc(var(--b) * 3.1); display:none; z-index:6 }
+#dpad { --s:min(30vmin,220px); position:fixed; left:1.2em; bottom:1.2em; width:var(--s); height:var(--s); display:none; z-index:6; border-radius:50%;
+  background:radial-gradient(circle,#14171c55 0 55%,#14171ccc 56%); border:3px solid #d9963a; box-shadow:0 4px 14px #0008, inset 0 0 0 6px #d9963a33;
+  touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab }
 .g #dpad.on { display:block }
-#dpad button { position:absolute !important; width:var(--b) !important; height:var(--b) !important; margin:0 !important; padding:0 !important; border-radius:28% !important;
-  font:900 calc(var(--b) * .5)/1 system-ui !important; color:#ffe2a8; background:#14171cd0 !important; border:3px solid #d9963a !important; box-shadow:0 4px 0 #6b4a1d;
-  touch-action:none; user-select:none; -webkit-user-select:none; display:grid; place-items:center; cursor:pointer }
-#dpad button.down { background:#d9963a !important; color:#14171c; transform:translateY(3px); box-shadow:none }
-#dpad .u { left:calc(var(--b) * 1.05); top:0 } #dpad .d { left:calc(var(--b) * 1.05); top:calc(var(--b) * 2.1) }
-#dpad .l { left:0; top:calc(var(--b) * 1.05) } #dpad .r { left:calc(var(--b) * 2.1); top:calc(var(--b) * 1.05) }
+#dpad i { position:absolute; color:#ffcf7a; font:900 calc(var(--s) * .11)/1 system-ui; font-style:normal; pointer-events:none; opacity:.85 }
+#dpad .iu { left:50%; top:5%; transform:translateX(-50%) } #dpad .id { left:50%; bottom:5%; transform:translateX(-50%) }
+#dpad .il { top:50%; left:6%; transform:translateY(-50%) } #dpad .ir { top:50%; right:6%; transform:translateY(-50%) }
+#dpad b { position:absolute; left:50%; top:50%; width:40%; height:40%; margin:-20% 0 0 -20%; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#ffe9b0,#e39a35 60%,#8a5a1c); box-shadow:0 4px 10px #000a; transform:translate(calc(var(--x,0) * 75%), calc(var(--y,0) * 75%)) }
 #guida { position:fixed; left:50%; top:.7em; transform:translateX(-50%); display:none; align-items:center; gap:.7em; z-index:6;
   max-width:min(70vw,760px); padding:.45em .9em .45em .5em; border-radius:1.4em; background:#14171ce0; border:2px solid #d9963a;
   color:#fff3da; font:700 clamp(15px,2.3vmin,22px)/1.25 system-ui; box-shadow:0 4px 18px #0008 }
@@ -38,16 +39,26 @@ const gStyle = gEl('style', '', `
 @keyframes gfly { from { transform:translate(0,0) scale(.3) rotate(0); opacity:1 } to { transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(300deg); opacity:0 } }
 `);
 document.head.append(gStyle);
-const dpad = gEl('div', 'dpad', '<button class=u aria-label=Avanti>▲</button><button class=l aria-label=Sinistra>◀</button><button class=r aria-label=Destra>▶</button><button class=d aria-label=Indietro>▼</button>');
+const dpad = gEl('div', 'dpad', '<i class=iu>▲</i><i class=id>▼</i><i class=il>◀</i><i class=ir>▶</i><b></b>');
+dpad.setAttribute('aria-label', 'Comando per muoversi');
 const guida = gEl('div', 'guida', '<span class=ar>⬆</span><span class=tx></span><button hidden>Via!</button>');
 const gmark = gEl('div', 'gmark', '⬇');
 document.body.append(dpad, guida, gmark);
-for (const [c, ax, v] of [['u', 1, -1], ['d', 1, 1], ['l', 0, -1], ['r', 0, 1]]) {
-  const b = dpad.querySelector('.' + c);
-  const on = (e) => { e.preventDefault(); e.stopPropagation(); b.setPointerCapture?.(e.pointerId); DPAD[ax] = v; b.classList.add('down'); };
-  const off = (e) => { if (DPAD[ax] === v) DPAD[ax] = 0; b.classList.remove('down'); };
-  b.addEventListener('pointerdown', on); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, off);
-  b.addEventListener('contextmenu', (e) => e.preventDefault());
+// the round stick: held with the mouse or a finger, any direction (diagonals too); pushed to the edge he runs
+{
+  let pid = -1;
+  const move = (e) => {
+    const r = dpad.getBoundingClientRect(), R = r.width * 0.36;
+    let x = (e.clientX - r.left - r.width / 2) / R, y = (e.clientY - r.top - r.height / 2) / R; const m = hypot(x, y); if (m > 1) { x /= m; y /= m; }
+    if (m < 0.12) x = y = 0;
+    DPAD[0] = x; DPAD[1] = y; dpad.style.setProperty('--x', x); dpad.style.setProperty('--y', y);
+  };
+  const end = () => { pid = -1; DPAD[0] = DPAD[1] = 0; dpad.style.setProperty('--x', 0); dpad.style.setProperty('--y', 0); };
+  dpad.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); pid = e.pointerId; dpad.setPointerCapture?.(pid); move(e); });
+  dpad.addEventListener('pointermove', (e) => { if (e.pointerId === pid) { e.preventDefault(); move(e); } });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) dpad.addEventListener(n, (e) => { if (e.pointerId === pid) end(); });
+  dpad.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+  dpad.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 const gArrow = guida.querySelector('.ar'), gText = guida.querySelector('.tx'), gGo = guida.querySelector('button');
 let gAct = null;
@@ -141,7 +152,7 @@ function gGoal() {
 // far targets: through the west gate first when the jungle is the goal and the hero is still in the city
 let gT = 0, gGoalNow = null;
 function guidaStep(dt, t) {
-  const on = HERO.on && !DRG.on;
+  const on = HERO.on && (!DRG.on || DRG.cat);
   dpad.classList.toggle('on', HERO.on);
   guida.classList.toggle('on', on);
   if (!on) { gmark.classList.remove('on'); return; }

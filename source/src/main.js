@@ -584,7 +584,7 @@ function frame(now) {
   let x, y, z;
   if (HERO.on) {
     // the hero (hero.js): keys or the on-screen stick move him, the mouse or a finger turns the camera
-    const mfk = clamp(kf - kb - JOY[1] - DPAD[1], -1, 1), mrk = clamp(kr - kl + JOY[0] + DPAD[0], -1, 1), rk = ks || hypot(JOY[0], JOY[1]) > 0.85;
+    const mfk = clamp(kf - kb - JOY[1] - DPAD[1], -1, 1), mrk = clamp(kr - kl + JOY[0] + DPAD[0], -1, 1), rk = ks || hypot(JOY[0], JOY[1]) > 0.85 || hypot(DPAD[0], DPAD[1]) > 0.97;
     const c = DRG.on ? drgStep(dt, F[TIME], dyw, dpt, mfk, mrk, rk) : heroStep(dt, F[TIME], dyw, dpt, mfk, mrk, rk);
     if (typeof albumUiTick === 'function') albumUiTick(dt);
     typeof corsaUiTick === 'function' && corsaUiTick(dt);
@@ -629,7 +629,7 @@ const key = (e, v) => {
       else if (e.code === 'KeyC') solid = !solid;
       else if (e.code === 'KeyO') setOra(ORE[(ORE.indexOf(ORA) + 1) % 4]);
       else if (e.code === 'KeyT' || e.code === 'KeyG' || e.code === 'KeyV') evKey(e.code[3]);
-      else if (e.code === 'KeyP') heroMode(!HERO.on);
+      else if (e.code === 'KeyP') { if (HERO.on) catFly(); else heroMode(1); }
       else if (e.code === 'KeyR') { if (!HERO.on) heroMode(1); gatRide(); }
       else if (e.code === 'KeyX') gatArmour();
       else if (e.code === 'KeyZ') { if (!HERO.on) heroMode(1); foesOn(!FOES.on); }
@@ -710,7 +710,7 @@ const heroMode = (on) => {
 };
 // on-screen buttons: lightning (raise the sword; a ring fills while it rests), sword, jump, flight; the stick on touch
 const hb = (id, f) => { const b = $(id); b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); f(); }); b.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true }); };
-hb('up', () => { HERO.powerQ = 1; }); hb('us', () => { HERO.swingQ = 1; }); hb('uj', () => { HERO.jumpQ = 1; }); hb('uf', () => heroMode(!HERO.on)); hb('ur', () => gatRide()); hb('ua', () => gatArmour()); hb('ud', () => drgMount()); hb('um', () => toggleMappa()); hb('uq', () => gatStand()); hb('ut', () => { HERO.moveQ = 1; }); hb('uw', () => { HERO.moveQ = 2; });
+hb('up', () => { HERO.powerQ = 1; }); hb('us', () => { HERO.swingQ = 1; }); hb('uj', () => { HERO.jumpQ = 1; }); hb('uf', () => { if (HERO.on) catFly(); else heroMode(1); }); hb('ur', () => gatRide()); hb('ua', () => gatArmour()); hb('ud', () => drgMount()); hb('um', () => toggleMappa()); hb('uq', () => gatStand()); hb('ut', () => { HERO.moveQ = 1; }); hb('uw', () => { HERO.moveQ = 2; });
 { const g = $('ug'); g.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); HERO.guardOn = 1; }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) g.addEventListener(n, () => { HERO.guardOn = 0; }); g.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true }); }
 const stick = (x, y, x0, y0) => { const k = $('uk'); if (x0 < 0) { k.style.display = 'none'; return; } k.style.display = 'block'; k.style.setProperty('--x', x); k.style.setProperty('--y', y); if (y0 !== undefined) { k.style.left = x0 + 'px'; k.style.top = y0 + 'px'; } };
 let upLast = -1;

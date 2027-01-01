@@ -308,6 +308,17 @@ function meshTiger(pan = false) {
   for (const s of [1, -1]) { evMat(mb, M.PAINT, 7, s > 0 ? 1 : 2, AR); mb.tube([[s * 0.17, 0.52, 0.565, 0.11], [s * 0.17, 0.3, 0.575, 0.1]], 9); }
   evMat(mb, M.PAINT, 7, 6, AR); ell(mb, 0, 1.15, 1.08, 0.2, 0.1, 0.2, 12); for (const s of [1, -1]) ell(mb, s * 0.17, 1.05, 1.12, 0.05, 0.1, 0.12, 8);
   mb.box(-0.03, 1.02, 1.2, 0.03, 1.2, 1.34, 0.01);
+  // the Ali di Nuvola (role 7, part 0 right, 1 left; shown only in flight): a leading edge, then long cream feathers
+  // fanning back, tipped sky blue
+  for (const s of [1, -1]) {
+    const pt = s > 0 ? 0 : 1;
+    evMat(mb, M.PAINT, 22, 7, pt); mb.tube([[s * 0.22, 1.02, 0.42, 0.07], [s * 0.9, 1.12, 0.36, 0.05], [s * 1.75, 1.2, 0.2, 0.025]], 7);
+    for (let i = 0; i < 7; i++) {
+      const x = s * (0.3 + i * 0.22), l = 0.34 + i * 0.05;
+      evMat(mb, M.PAINT, 22, 7, pt); ell(mb, x, 1.05 + i * 0.02, 0.36 - l, 0.12, 0.022, l, 8);
+      evMat(mb, M.PAINT, 14, 7, pt); ell(mb, x + s * 0.02, 1.05 + i * 0.02, 0.36 - l * 1.75, 0.09, 0.02, l * 0.3, 6);
+    }
+  }
   evMat(mb, M.PAINT, 14, 6, AR); mb.tube([[0, 1.22, 0.92, 0.035], [0, 1.3, 1.02, 0.045], [0, 1.31, 1.15, 0.03]], 6);
   nocol(mb); mb.mat = 0;
   return mb.build();

@@ -40,6 +40,7 @@ function gatPlace(x, z, yaw) { GAT.x = x; GAT.z = z; GAT.yaw = yaw; surfaceAt(x,
 // one frame (after the hero's)
 function gatStep(dt, t) {
   const G = GAT, H = HERO;
+  if (DRG.on && DRG.cat) return; // flying with her wings open (drago.js)
   if (!G.ready) gatPlace(G.x, G.z, G.yaw);
   if (G.claw >= 0) { G.claw += dt / 0.5; if (G.claw >= 1) G.claw = -1; }
   if (G.standT > 0) G.standT -= dt;
@@ -68,11 +69,11 @@ function gatStep(dt, t) {
   else if (want) { let a = atan2(tx - G.x, -(tz - G.z)) - G.yaw; a -= round(a / TAU) * TAU; G.yaw += a * min(dt * 5, 1); }
   else if (G.met && H.on && d < 6) { let a = atan2(dx, -dz) - G.yaw; a -= round(a / TAU) * TAU; G.look = clamp(a, -0.8, 0.8); }
   const vx = sin(G.yaw) * sp, vz = -cos(G.yaw) * sp;
-  const ok = (x, z) => { const f = heroFloor(x, z, G.y); return f > -1e8 && f - G.y <= 1.2; };
+  const ok = (x, z) => { const f = moveFloor(x, z, G.y, 0.75); return f > -1e8 && f - G.y <= (G.y < WATER ? 3.2 : 1.2); };
   let nx = G.x + vx * dt, nz = G.z + vz * dt;
   if (!ok(nx, nz)) { if (ok(nx, G.z)) nz = G.z; else if (ok(G.x, nz)) nx = G.x; else { nx = G.x; nz = G.z; if (want && G.ground) { G.vy = 6; G.ground = 0; } } }
   G.x = nx; G.z = nz;
-  const f = heroFloor(G.x, G.z, G.y); G.vy -= GRAV * dt; G.y += G.vy * dt;
+  const f = moveFloor(G.x, G.z, G.y, 0.75); G.vy -= GRAV * dt; G.y += G.vy * dt;
   if (f < -1e8) { if (G.met) gatPlace(H.x - sin(H.yaw) * 3, H.z + cos(H.yaw) * 3, H.yaw); }
   else if (G.y <= f) { G.y = f; G.vy = 0; G.ground = 1; } else if (G.y > f + 0.3 || G.vy > 0) G.ground = 0; else { G.y = f; G.vy = 0; }
   G.sp = min(sp / 7.5, 1); G.ph += sp * dt * (TAU / 2.2);
@@ -84,7 +85,7 @@ function gatU(t) {
   const G = GAT;
   GU[0] = G.x; GU[1] = G.y; GU[2] = G.z; GU[3] = G.yaw; GU[4] = G.ph; GU[5] = G.sp; GU[6] = G.arm ? 1 : 0; GU[7] = HERO.ride && HERO.on ? 1 : 0;
   CAT2[0] = G.claw; CAT2[1] = G.stand; CAT2[2] = G.tf >= 0 ? min(G.tf / 0.4, 1, (2.6 - G.tf) / 0.6) : 0; CAT2[3] = G.arm ? G.grow : 0;
-  GU[8] = G.sit; GU[9] = G.ground ? 0 : 1; GU[10] = G.look; GU[11] = 1 + 2 * gatGot; // shown, and which pieces are found
+  GU[8] = G.sit; GU[9] = G.ground ? 0 : 1; GU[10] = G.look; GU[11] = 1 + 2 * gatGot + (DRG.on && DRG.cat ? 32 : 0); // shown, which pieces are found, wings open
   panU(t, GU); return GU;
 }
 // the buttons: ride (shown near her or on her), armour (once she is met)
