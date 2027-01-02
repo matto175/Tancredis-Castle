@@ -7,7 +7,7 @@ import { transformSync } from 'esbuild';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 // concatenation order matters
-const FILES = ['math.js', 'quality.js', 'layout.js', 'sh_base.js', 'sh_scene.js', 'sh_light.js', 'sh_fx.js', 'meshes.js', 'plants.js', 'jungle.js', 'city.js', 'castles.js', 'events.js', 'world.js', 'collide.js', 'hero.js', 'foes.js', 'tiger.js', 'drago.js', 'mappa.js', 'ponte.js', 'album.js', 'albumui.js', 'corsa.js', 'dialoghi.js', 'parla.js', 'salva.js', 'main.js', 'music.js', 'guida.js', 'partite.js'];
+const FILES = ['math.js', 'quality.js', 'layout.js', 'sh_base.js', 'sh_scene.js', 'sh_light.js', 'sh_fx.js', 'meshes.js', 'plants.js', 'jungle.js', 'city.js', 'castles.js', 'events.js', 'world.js', 'collide.js', 'hero.js', 'foes.js', 'tiger.js', 'drago.js', 'mappa.js', 'ponte.js', 'porte.js', 'album.js', 'albumui.js', 'corsa.js', 'dialoghi.js', 'parla.js', 'salva.js', 'main.js', 'music.js', 'guida.js', 'partite.js'];
 const dev = process.argv.includes('--dev'), readable = dev || process.argv.includes('--readable'), unpacked = process.argv.includes('--unpacked');
 const out = dev ? 'dev.html' : 'index.html';
 if (dev) FILES.push('dev.js');

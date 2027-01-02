@@ -6,7 +6,7 @@
 // previous one stays as it was. Playing one, or a new one, writes its keys back and reloads the page, with the
 // automatic save turned off first so that leaving does not write over them. The game from before the names becomes
 // "Partita 1".
-const PT_KEY = 'tcPartite', PT_KEYS = ['tcPartita', 'tcAlbum', 'tcPezzi', 'tcCorsa', 'tcGiochi', 'tcParla'], PT_MAX = 8;
+const PT_KEY = 'tcPartite', PT_KEYS = ['tcPartita', 'tcAlbum', 'tcPezzi', 'tcCorsa', 'tcGiochi', 'tcParla', 'tcMare'], PT_MAX = 8;
 const PT_CUR = 'tcPartitaNome';
 const ptLeggi = () => { try { const l = JSON.parse(localStorage[PT_KEY] || '[]'); return Array.isArray(l) ? l.filter((p) => p && typeof p.nome === 'string' && p.dati) : []; } catch { return []; } };
 const ptScrivi = (l) => { try { localStorage[PT_KEY] = JSON.stringify(l); return true; } catch { return false; } };

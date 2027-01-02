@@ -30,6 +30,9 @@ Su telefono e tablet: tieni il dito giù per volare, fallo scorrere per girare.
 era rimasti (posto, Gattaglia, armatura, ombre sconfitte); "Riparti dal viale" torna all'inizio senza perdere l'album. Il
 codice è in `source/src/salva.js`.
 
+**Il mondo sott'acqua.** Dal menu, o dal pulsante che compare mentre Tancredi nuota (tasto U), si scende negli abissi di Re
+Tenaglia: la pagina sta nel repository Virginia-Bay, cartella `mare/`; l'ingresso è in `source/src/porte.js`.
+
 ## Com'è fatta
 
 - `design/pianta.png`: la pianta della città, decisa prima di scrivere il codice.
